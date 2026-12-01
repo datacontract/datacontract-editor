@@ -78,13 +78,17 @@ export const collectExpandableIds = (nodes) => {
   return ids;
 };
 
+// The same externalId can name a concept in each namespace
+const standaloneKey = (node) => `${node.namespace ?? ''}\u0000${node.externalId}`;
+
 /**
- * The externalIds of the nodes that stand for a concept on its own, without
- * a relationship: every node of the tree that has no `ontologyReference.url`.
+ * The keys (namespace and externalId) of the nodes that stand for a concept on
+ * its own, without a relationship: every node of the tree that has no
+ * `ontologyReference.url`.
  */
 export const collectStandaloneIds = (nodes, ids = new Set()) => {
   for (const node of nodes || []) {
-    if (!node.ontologyReference?.url) ids.add(node.externalId);
+    if (!node.ontologyReference?.url) ids.add(standaloneKey(node));
     collectStandaloneIds(node.children, ids);
   }
   return ids;
@@ -102,6 +106,6 @@ export const collectStandaloneIds = (nodes, ids = new Set()) => {
 export const nodeLinkUrls = (node, standaloneIds = new Set()) => {
   const ownUrls = [node.url, node.platformUrl].filter(Boolean);
   if (!node.ontologyReference?.url) return [...new Set(ownUrls)];
-  if (standaloneIds.has(node.externalId)) return [node.ontologyReference.url];
+  if (standaloneIds.has(standaloneKey(node))) return [node.ontologyReference.url];
   return [...new Set([node.ontologyReference.url, ...ownUrls])];
 };

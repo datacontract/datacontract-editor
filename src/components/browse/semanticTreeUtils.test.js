@@ -7,6 +7,7 @@ const HOST = 'https://app.example.com/acme';
 // A property under the concept Customer, as the semantic tree of the host sends it
 const emailNode = {
   externalId: 'customer_email',
+  namespace: 'crm',
   name: 'email',
   elementType: 'property',
   url: `${HOST}/semantics/crm/customer_email`,
@@ -66,6 +67,15 @@ describe('nodeLinkUrls', () => {
   it('also matches the links of the property itself when the tree has no row of its own for it', () => {
     const standaloneIds = collectStandaloneIds([{ ...conceptNode, children: [emailNode] }]);
     expect(nodeLinkUrls(emailNode, standaloneIds)).toEqual([
+      `${HOST}/semantics/crm/Customer.email`,
+      `${HOST}/semantics/crm/customer_email`,
+    ]);
+  });
+
+  it('takes a row of the same id in another namespace for no row of the property', () => {
+    // sales:customer_email is another concept: the row under Customer still shows the links of crm:customer_email
+    const tree = [{ ...conceptNode, children: [emailNode] }, { ...emailNode, namespace: 'sales', ontologyReference: null }];
+    expect(nodeLinkUrls(emailNode, collectStandaloneIds(tree))).toEqual([
       `${HOST}/semantics/crm/Customer.email`,
       `${HOST}/semantics/crm/customer_email`,
     ]);
