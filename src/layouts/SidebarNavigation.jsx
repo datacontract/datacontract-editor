@@ -5,6 +5,8 @@ import serverIcons from '../assets/server-icons/serverIcons.jsx';
 import {useShallow} from "zustand/react/shallow";
 import {useCallback, useMemo} from "react";
 import { useDocumentSupportsSchemaVersion, useSchemaDefinesProperty } from '../hooks/useSchemaCapability.js';
+import { useHiddenProperties } from '../hooks/useCustomization.js';
+import { filterNavigationItems } from './navigationUtils.js';
 
 // Static navigation items - defined outside component to avoid recreation
 const navigationItems = [
@@ -12,7 +14,6 @@ const navigationItems = [
             id: 'overview',
             titleKey: 'nav.fundamentals',
             path: '/overview',
-            yamlProperty: 'info',
             icon: (
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ><path d="M3.620424 5.160096C2.885376 5.231184000000001 2.351352 5.695224 2.158848 6.4301759999999994C2.113056 6.605016 2.112 6.730295999999999 2.112 12.012672C2.112 17.321952000000003 2.11284 17.41956 2.159592 17.602368000000002C2.3148 18.209256 2.74452 18.62676 3.391848 18.799632L3.588 18.852 12.012 18.852L20.436 18.852 20.64 18.798047999999998C21.257208 18.634848 21.672816 18.212471999999998 21.83844 17.580144C21.887808 17.391696 21.888 17.370264 21.888 11.987328C21.888 6.678048 21.88716 6.58044 21.840408 6.397632C21.686664 5.796456 21.267623999999998 5.385192 20.620872 5.200728L20.436 5.148 12.120000000000001 5.145168C7.546200000000001 5.143608 3.721392 5.150328 3.620424 5.160096M3.66372 6.715896000000001C3.627024 6.756456 3.624 7.1578800000000005 3.624 12.004176C3.624 17.054376 3.6256320000000004 17.250024 3.6678960000000003 17.28828C3.708552 17.325072000000002 4.321704 17.328 12.004176 17.328C20.007216 17.328 20.297952000000002 17.326464 20.336280000000002 17.284104000000003C20.372976 17.243544 20.376 16.84212 20.376 11.995824C20.376 6.9456240000000005 20.374368 6.749976000000001 20.332104 6.71172C20.291448 6.674928 19.678296 6.672 11.995824 6.672C3.9927840000000003 6.672 3.7020480000000004 6.673536 3.66372 6.715896000000001M5.657616 8.449848C5.419344000000001 8.506704000000001 5.194368 8.701368 5.11176 8.922144C5.063904 9.05004 5.063232 9.092016000000001 5.069568 11.56404L5.0760000000000005 14.076 5.131512 14.188680000000002C5.206608 14.341152000000001 5.360472000000001 14.49048 5.5200000000000005 14.565743999999999L5.652 14.628 8.16 14.628L10.668000000000001 14.628 10.805280000000002 14.563656C10.985088 14.479368000000001 11.143632 14.314512 11.206536000000002 14.146392C11.255328 14.016024 11.256 13.979928 11.256 11.532C11.256 9.084071999999999 11.255328 9.047976 11.206536000000002 8.917608C11.143632 8.749488000000001 10.985088 8.584632 10.805280000000002 8.500344L10.668000000000001 8.436 8.208 8.432136C6.8206560000000005 8.429952 5.708592 8.43768 5.657616 8.449848M6.5760000000000005 11.532L6.5760000000000005 13.128 8.16 13.128L9.744 13.128 9.744 11.532L9.744 9.936 8.16 9.936L6.5760000000000005 9.936 6.5760000000000005 11.532M13.182408000000002 10.321296C13.027536 10.351872 12.910944 10.415664 12.791304 10.535304C12.414768 10.911840000000002 12.518256000000001 11.5026 13.002504 11.740992L13.162968 11.82 15.635496000000002 11.82C18.360623999999998 11.82 18.234336 11.826864 18.446376 11.66724C18.608976000000002 11.54484 18.707424 11.3898 18.743304000000002 11.199696C18.790296 10.950624000000001 18.732552000000002 10.749744 18.558648 10.55724C18.442728 10.428912 18.305832000000002 10.35312 18.133584000000003 10.321848000000001C17.96232 10.290768 13.339751999999999 10.290264 13.182408000000002 10.321296M13.072752 13.162656C12.575208 13.340112 12.403991999999999 13.972056 12.747672000000001 14.362464000000001C12.872208 14.503944 13.007784 14.581728 13.186416 14.614152C13.389384 14.650992 17.974584 14.649984000000002 18.148824 14.613048C18.321024 14.576544 18.424992 14.519568 18.544848 14.395992C18.735792 14.19912 18.80328 13.912824 18.7236 13.637640000000001C18.678168 13.480775999999999 18.514152 13.296959999999999 18.338472 13.206L18.187800000000003 13.128 15.675912 13.129056C13.624416 13.129920000000002 13.147272000000001 13.136064000000001 13.072752 13.162656" stroke="none" fill="currentColor" fillRule="evenodd" strokeWidth={0.024} /></svg>
             ),
@@ -91,7 +92,7 @@ const navigationItems = [
             id: 'pricing',
             titleKey: 'nav.pricing',
             path: '/pricing',
-            yamlProperty: 'pricing',
+            yamlProperty: 'price',
             icon: (
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -254,6 +255,7 @@ const SidebarNavigation = ({ isMobile = false }) => {
     // (ODCS 3.2.0+); it shows but stays locked while the document declares an older apiVersion.
     const schemaHasContext = useSchemaDefinesProperty('context', 'root');
     const documentSupportsSchemaVersion = useDocumentSupportsSchemaVersion();
+    const hiddenNavigationProperties = useHiddenProperties('root');
 
     const isPathActive = useCallback((path) => location.pathname === path, [location.pathname]);
 
@@ -270,7 +272,7 @@ const SidebarNavigation = ({ isMobile = false }) => {
         <>
             <nav className="flex mt-2 w-full" aria-label="Progress">
                 <ol role="list" className="space-y-3 w-full">
-                    {navigationItems.filter((item) => item.id !== 'context' || schemaHasContext).map((item) => (
+                    {filterNavigationItems(navigationItems, hiddenNavigationProperties, schemaHasContext).map((item) => (
                         <li key={item.id}>
                             {item.id === 'schemas' ? (
                                 <div>
@@ -385,7 +387,7 @@ const SidebarNavigation = ({ isMobile = false }) => {
                 </a>
             </div>
         </>
-    ), [schemas, servers, handleNavigationClick, isPathActive, isSchemaActive, t, schemaHasContext, documentSupportsSchemaVersion]);
+    ), [schemas, servers, handleNavigationClick, isPathActive, isSchemaActive, t, schemaHasContext, documentSupportsSchemaVersion, hiddenNavigationProperties]);
 
     // Mobile drawer mode
     if (isMobile) {
