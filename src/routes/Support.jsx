@@ -1,6 +1,7 @@
 import { useMemo, useCallback } from 'react';
 import { useEditorStore } from '../store.js';
 import { isSafeKey } from '../utils/safeProperty.js';
+import { applyCustomPropertyUpdate } from '../lib/customProperties.js';
 import { Combobox, Tooltip } from '../components/ui/index.js';
 import ValidatedInput from '../components/ui/ValidatedInput.jsx';
 import QuestionMarkCircleIcon from '../components/ui/icons/QuestionMarkCircleIcon.jsx';
@@ -74,30 +75,7 @@ const SupportItem = ({ item, index, onUpdate, onRemove, toolOptions, scopeOption
 
   // Handle custom property changes - stores as array format per ODCS standard
   const updateCustomProperty = useCallback((propName, value) => {
-    // Convert object format to array format if needed
-    let currentArray;
-    const cp = item.customProperties;
-    if (Array.isArray(cp)) {
-      currentArray = cp;
-    } else if (cp && typeof cp === 'object') {
-      currentArray = Object.entries(cp).map(([k, v]) => ({ property: k, value: v }));
-    } else {
-      currentArray = [];
-    }
-
-    if (value === undefined) {
-      const updated = currentArray.filter(i => i.property !== propName);
-      onUpdate(index, 'customProperties', updated.length > 0 ? updated : undefined);
-    } else {
-      const existingIndex = currentArray.findIndex(i => i.property === propName);
-      if (existingIndex >= 0) {
-        const updated = [...currentArray];
-        updated[existingIndex] = { property: propName, value };
-        onUpdate(index, 'customProperties', updated);
-      } else {
-        onUpdate(index, 'customProperties', [...currentArray, { property: propName, value }]);
-      }
-    }
+    onUpdate(index, 'customProperties', applyCustomPropertyUpdate(item.customProperties, propName, value));
   }, [item.customProperties, index, onUpdate]);
 
   return (

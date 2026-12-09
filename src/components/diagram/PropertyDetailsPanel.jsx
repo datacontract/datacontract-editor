@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {isSafeKey} from '../../utils/safeProperty.js';
+import {applyCustomPropertyUpdate} from '../../lib/customProperties.js';
 import {isSemanticAuthDef, resolveAuthDefType} from '../../utils/authDefTypes.js';
 import {Disclosure, DisclosureButton, DisclosurePanel, Popover, PopoverButton, PopoverPanel} from '@headlessui/react';
 import ChevronRightIcon from '../ui/icons/ChevronRightIcon.jsx';
@@ -176,30 +177,7 @@ const PropertyDetailsPanel = ({ property, propertyPath, onUpdate, onDelete, focu
 
   // Handle custom property changes - stores as array format per ODCS standard
   const updateCustomProperty = useCallback((propName, value) => {
-    // Convert object format to array format if needed
-    let currentArray;
-    const cp = property.customProperties;
-    if (Array.isArray(cp)) {
-      currentArray = cp;
-    } else if (cp && typeof cp === 'object') {
-      currentArray = Object.entries(cp).map(([k, v]) => ({ property: k, value: v }));
-    } else {
-      currentArray = [];
-    }
-
-    if (value === undefined) {
-      const updated = currentArray.filter(item => item.property !== propName);
-      onUpdate('customProperties', updated.length > 0 ? updated : undefined);
-    } else {
-      const existingIndex = currentArray.findIndex(item => item.property === propName);
-      if (existingIndex >= 0) {
-        const updated = [...currentArray];
-        updated[existingIndex] = { property: propName, value };
-        onUpdate('customProperties', updated);
-      } else {
-        onUpdate('customProperties', [...currentArray, { property: propName, value }]);
-      }
-    }
+    onUpdate('customProperties', applyCustomPropertyUpdate(property.customProperties, propName, value));
   }, [property.customProperties, onUpdate]);
 
   const relationshipTypeOptions = useMemo(() => {

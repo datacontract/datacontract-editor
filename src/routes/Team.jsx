@@ -7,6 +7,7 @@ import CustomPropertiesEditor from '../components/ui/CustomPropertiesEditor.jsx'
 import TeamMember from '../components/features/TeamMember.jsx';
 import TeamSelector from '../components/features/TeamSelector.jsx';
 import { hasTeamOverrides } from '../utils/teamTree.js';
+import { applyCustomPropertyUpdate } from '../lib/customProperties.js';
 import { StableIdAdvancedSection } from '../components/ui/StableIdField.jsx';
 import {useShallow} from "zustand/react/shallow";
 import { useCustomization, useIsPropertyHidden, useStandardPropertyOverride, convertEnumToOptions } from '../hooks/useCustomization.js';
@@ -110,30 +111,7 @@ const Team = () => {
 
   // Handle custom property changes - stores as array format per ODCS standard
   const updateCustomProperty = useCallback((propName, value) => {
-    // Convert object format to array format if needed
-    let currentArray;
-    const cp = team?.customProperties;
-    if (Array.isArray(cp)) {
-      currentArray = cp;
-    } else if (cp && typeof cp === 'object') {
-      currentArray = Object.entries(cp).map(([k, v]) => ({ property: k, value: v }));
-    } else {
-      currentArray = [];
-    }
-
-    if (value === undefined) {
-      const updated = currentArray.filter(item => item.property !== propName);
-      updateTeamField('customProperties', updated.length > 0 ? updated : undefined);
-    } else {
-      const existingIndex = currentArray.findIndex(item => item.property === propName);
-      if (existingIndex >= 0) {
-        const updated = [...currentArray];
-        updated[existingIndex] = { property: propName, value };
-        updateTeamField('customProperties', updated);
-      } else {
-        updateTeamField('customProperties', [...currentArray, { property: propName, value }]);
-      }
-    }
+    updateTeamField('customProperties', applyCustomPropertyUpdate(team?.customProperties, propName, value));
   }, [team?.customProperties, updateTeamField]);
 
   // Update members array

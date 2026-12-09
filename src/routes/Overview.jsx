@@ -18,6 +18,7 @@ import {CustomSections, UngroupedCustomProperties} from '../components/ui/Custom
 import {compareApiVersions} from '../lib/apiVersion.js';
 import {odcsUpgradeSteps, upgradeOdcsDocument} from '../lib/odcsMigrations.js';
 import {idFollowingName} from '../lib/idFromName.js';
+import {applyCustomPropertyUpdate} from '../lib/customProperties.js';
 import {useOdcsVersions} from '../hooks/useSchemaCapability.js';
 
 const Overview = () => {
@@ -179,32 +180,7 @@ const Overview = () => {
 
 	// Handle custom property changes - stores as array format per ODCS standard
 	const updateCustomProperty = useCallback((property, value) => {
-		// Convert object format to array format if needed
-		let currentArray;
-		if (Array.isArray(customProperties)) {
-			currentArray = customProperties;
-		} else if (customProperties && typeof customProperties === 'object') {
-			// Convert object {key: value} to array [{property, value}]
-			currentArray = Object.entries(customProperties).map(([k, v]) => ({ property: k, value: v }));
-		} else {
-			currentArray = [];
-		}
-
-		if (value === undefined) {
-			// Remove property
-			const updated = currentArray.filter(item => item.property !== property);
-			setValue('customProperties', updated.length > 0 ? updated : undefined);
-		} else {
-			// Update or add property
-			const existingIndex = currentArray.findIndex(item => item.property === property);
-			if (existingIndex >= 0) {
-				const updated = [...currentArray];
-				updated[existingIndex] = { property, value };
-				setValue('customProperties', updated);
-			} else {
-				setValue('customProperties', [...currentArray, { property, value }]);
-			}
-		}
+		setValue('customProperties', applyCustomPropertyUpdate(customProperties, property, value));
 	}, [customProperties, setValue]);
 
 	// Build context for condition evaluation

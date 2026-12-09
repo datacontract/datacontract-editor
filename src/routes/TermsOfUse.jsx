@@ -2,6 +2,7 @@ import { useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '../store.js';
 import { isSafeKey } from '../utils/safeProperty.js';
+import { applyCustomPropertyUpdate } from '../lib/customProperties.js';
 import AuthoritativeDefinitionsEditor from '../components/ui/AuthoritativeDefinitionsEditor.jsx';
 import CustomPropertiesEditor from '../components/ui/CustomPropertiesEditor.jsx';
 import MarkdownEditor from '../components/ui/MarkdownEditor.jsx';
@@ -44,29 +45,7 @@ const TermsOfUse = () => {
 
 	// Handle custom property changes - stores as array format per ODCS standard
 	const updateCustomProperty = useCallback((property, value) => {
-		const currentProps = description?.customProperties;
-		let currentArray;
-		if (Array.isArray(currentProps)) {
-			currentArray = currentProps;
-		} else if (currentProps && typeof currentProps === 'object') {
-			currentArray = Object.entries(currentProps).map(([k, v]) => ({ property: k, value: v }));
-		} else {
-			currentArray = [];
-		}
-
-		if (value === undefined) {
-			const updated = currentArray.filter(item => item.property !== property);
-			setYamlValue('description.customProperties', updated.length > 0 ? updated : undefined);
-		} else {
-			const existingIndex = currentArray.findIndex(item => item.property === property);
-			if (existingIndex >= 0) {
-				const updated = [...currentArray];
-				updated[existingIndex] = { property, value };
-				setYamlValue('description.customProperties', updated);
-			} else {
-				setYamlValue('description.customProperties', [...currentArray, { property, value }]);
-			}
-		}
+		setYamlValue('description.customProperties', applyCustomPropertyUpdate(description?.customProperties, property, value));
 	}, [description?.customProperties, setYamlValue]);
 
 	// Build context for condition evaluation
