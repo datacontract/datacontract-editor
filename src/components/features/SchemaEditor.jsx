@@ -3,6 +3,7 @@ import {useTranslation} from 'react-i18next';
 import {useEditorStore} from '../../store.js';
 import {isSafeKey} from '../../utils/safeProperty.js';
 import {getSchemaEnumValues} from '../../lib/schemaEnumExtractor.js';
+import {applyCustomPropertyUpdate} from '../../lib/customProperties.js';
 import StableIdField from '../ui/StableIdField.jsx';
 import {useIsStableIdShown} from '../../hooks/useStableId.js';
 import TagsInput from '../ui/TagsInput.jsx';
@@ -132,31 +133,10 @@ const SchemaEditor = ({schemaIndex}) => {
 
 	// Handle custom property changes - stores as array format per ODCS standard
 	const updateCustomProperty = useCallback((propName, value) => {
-		const currentSchema = schema?.[schemaIndex] || {};
-		// Convert object format to array format if needed
-		let currentArray;
-		const cp = currentSchema.customProperties;
-		if (Array.isArray(cp)) {
-			currentArray = cp;
-		} else if (cp && typeof cp === 'object') {
-			currentArray = Object.entries(cp).map(([k, v]) => ({property: k, value: v}));
-		} else {
-			currentArray = [];
-		}
-
-		if (value === undefined) {
-			const updated = currentArray.filter(item => item.property !== propName);
-			setValue(`schema[${schemaIndex}].customProperties`, updated.length > 0 ? updated : undefined);
-		} else {
-			const existingIndex = currentArray.findIndex(item => item.property === propName);
-			if (existingIndex >= 0) {
-				const updated = [...currentArray];
-				updated[existingIndex] = {property: propName, value};
-				setValue(`schema[${schemaIndex}].customProperties`, updated);
-			} else {
-				setValue(`schema[${schemaIndex}].customProperties`, [...currentArray, {property: propName, value}]);
-			}
-		}
+		setValue(
+			`schema[${schemaIndex}].customProperties`,
+			applyCustomPropertyUpdate(schema?.[schemaIndex]?.customProperties, propName, value)
+		);
 	}, [schema, schemaIndex, setValue]);
 
 	// Selected property state for drawer

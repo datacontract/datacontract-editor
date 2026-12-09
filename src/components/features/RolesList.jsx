@@ -2,6 +2,7 @@ import { useRef, useEffect, useState, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tooltip } from '../ui/index.js';
 import { isSafeKey } from '../../utils/safeProperty.js';
+import { applyCustomPropertyUpdate } from '../../lib/customProperties.js';
 import ValidatedInput from '../ui/ValidatedInput.jsx';
 import CustomPropertiesEditor from '../ui/CustomPropertiesEditor.jsx';
 import { StableIdAdvancedSection } from '../ui/StableIdField.jsx';
@@ -148,30 +149,7 @@ const RoleItem = ({ roleItem, index, updateRole, removeRole, roleInputRefs, sibl
 
   // Handle custom property changes - stores as array format per ODCS standard
   const updateCustomProperty = useCallback((propName, value) => {
-    // Convert object format to array format if needed
-    let currentArray;
-    const cp = roleItem.customProperties;
-    if (Array.isArray(cp)) {
-      currentArray = cp;
-    } else if (cp && typeof cp === 'object') {
-      currentArray = Object.entries(cp).map(([k, v]) => ({ property: k, value: v }));
-    } else {
-      currentArray = [];
-    }
-
-    if (value === undefined) {
-      const updated = currentArray.filter(item => item.property !== propName);
-      updateRole(index, 'customProperties', updated.length > 0 ? updated : undefined);
-    } else {
-      const existingIndex = currentArray.findIndex(item => item.property === propName);
-      if (existingIndex >= 0) {
-        const updated = [...currentArray];
-        updated[existingIndex] = { property: propName, value };
-        updateRole(index, 'customProperties', updated);
-      } else {
-        updateRole(index, 'customProperties', [...currentArray, { property: propName, value }]);
-      }
-    }
+    updateRole(index, 'customProperties', applyCustomPropertyUpdate(roleItem.customProperties, propName, value));
   }, [roleItem.customProperties, index, updateRole]);
 
   return (

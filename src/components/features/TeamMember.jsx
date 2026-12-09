@@ -1,6 +1,7 @@
 import { useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isSafeKey } from '../../utils/safeProperty.js';
+import { applyCustomPropertyUpdate } from '../../lib/customProperties.js';
 import TagsInput from '../ui/TagsInput.jsx';
 import CustomPropertiesEditor from '../ui/CustomPropertiesEditor.jsx';
 import AuthoritativeDefinitionsEditor from '../ui/AuthoritativeDefinitionsEditor.jsx';
@@ -65,30 +66,7 @@ const TeamMember = ({ member, index, onUpdate, onRemove, siblingIds = [] }) => {
 
   // Handle custom property changes - stores as array format per ODCS standard
   const updateCustomProperty = useCallback((propName, value) => {
-    // Convert object format to array format if needed
-    let currentArray;
-    const cp = member.customProperties;
-    if (Array.isArray(cp)) {
-      currentArray = cp;
-    } else if (cp && typeof cp === 'object') {
-      currentArray = Object.entries(cp).map(([k, v]) => ({ property: k, value: v }));
-    } else {
-      currentArray = [];
-    }
-
-    if (value === undefined) {
-      const updated = currentArray.filter(item => item.property !== propName);
-      onUpdate(index, 'customProperties', updated.length > 0 ? updated : undefined);
-    } else {
-      const existingIndex = currentArray.findIndex(item => item.property === propName);
-      if (existingIndex >= 0) {
-        const updated = [...currentArray];
-        updated[existingIndex] = { property: propName, value };
-        onUpdate(index, 'customProperties', updated);
-      } else {
-        onUpdate(index, 'customProperties', [...currentArray, { property: propName, value }]);
-      }
-    }
+    onUpdate(index, 'customProperties', applyCustomPropertyUpdate(member.customProperties, propName, value));
   }, [member.customProperties, index, onUpdate]);
 
   return (
