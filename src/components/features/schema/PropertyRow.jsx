@@ -18,24 +18,11 @@ import {useInsertFlash} from '../../browse/useInsertFlash.js';
 import {propertyLinkIdentity, propertyMatchesLink} from '../../browse/useContractLinks.js';
 import {useBrowseDropIndicator} from '../../browse/browseDropContext.js';
 import {buildPropertyPath} from '../../../utils/schemaPathBuilder.js';
+import {formatExample} from '../../../utils/previewSchemaUtils.js';
 
 // Examples column shows at most this many chips; the rest collapse into a "+n" with the
 // full list in the tooltip, so a property with many examples doesn't truncate mid-value.
 const MAX_EXAMPLE_CHIPS = 2;
-
-// ODCS allows any JSON value as an example; objects and arrays would otherwise render
-// as "[object Object]".
-const formatExample = (value) => {
-	if (value === null || value === undefined) return '';
-	if (typeof value === 'object') {
-		try {
-			return JSON.stringify(value);
-		} catch {
-			return String(value);
-		}
-	}
-	return String(value);
-};
 
 /**
  * Recursive component to render a property and its sub-properties

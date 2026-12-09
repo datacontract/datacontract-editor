@@ -34,6 +34,7 @@ import {isStandardSectionEmpty} from '../../lib/customContentAnchors.js';
 import {useDefinition} from '../../hooks/useDefinition.js';
 import PhysicalTypeCombobox from '../ui/TypeSelector/PhysicalTypeCombobox.jsx';
 import {useActiveServerType} from '../../hooks/useActiveServerType.js';
+import {formatExample} from '../../utils/previewSchemaUtils.js';
 
 // Number of values that are actually set: non-empty strings/arrays/objects,
 // numbers, and `true` (a `false` flag is the default and doesn't count).
@@ -594,7 +595,7 @@ const PropertyDetailsPanel = ({ property, propertyPath, onUpdate, onDelete, focu
                   <ValidatedTextarea
                     name="property-examples"
                     label={examplesOverride?.title || t('diagram.field.examples.label')}
-                    value={property.examples?.join('\n') || ''}
+                    value={property.examples?.map(formatExample).join('\n') || ''}
                     onChange={(e) => {
                       const value = e.target.value;
                       if (value === '') {

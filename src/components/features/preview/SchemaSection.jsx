@@ -15,6 +15,7 @@ import {useCustomization, useHiddenCustomPropertyNames} from "../../../hooks/use
 import {useInheritedDefinition} from "../../../hooks/useInheritedDefinition.js";
 import {
 	formatEnumValues,
+	formatExample,
 	formatRelationship,
 	formatSynonyms,
 	resolveChildProperties,
@@ -276,9 +277,9 @@ const SchemaProperty = ({ property, propertyName, schemaName, indent = 0 }) => {
 								className={`mt-1 italic${isExamplesInherited ? ' text-blue-400' : ''}`}
 								{...(isExamplesInherited ? { title: t('preview.schema.inheritedFromSemantic') } : {})}>
 								{examples.length === 1 ? (
-									<>{t('preview.schema.example')} <span>{examples[0]}</span></>
+									<>{t('preview.schema.example')} <span>{formatExample(examples[0])}</span></>
 								) : (
-									<>{t('preview.schema.examples')} <span>{examples.join(', ')}</span></>
+									<>{t('preview.schema.examples')} <span>{examples.map(formatExample).join(', ')}</span></>
 								)}
 							</div>
 						);
