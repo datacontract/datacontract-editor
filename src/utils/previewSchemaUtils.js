@@ -187,3 +187,19 @@ export function formatRelationship(relationship) {
 	const join = (end) => (Array.isArray(end) ? end.join(', ') : end || undefined);
 	return { type: relationship?.type, from: join(relationship?.from), to: join(relationship?.to) };
 }
+
+/**
+ * An example value as text. ODCS allows any JSON value as an example; an object or an array
+ * is written as JSON, as React cannot render it and a join shows "[object Object]".
+ */
+export function formatExample(value) {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'object') {
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return String(value);
+    }
+  }
+  return String(value);
+}
