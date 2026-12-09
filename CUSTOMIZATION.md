@@ -265,6 +265,7 @@ Properties can be referenced from any level:
 
 - **Root properties**: Use the property name directly (e.g., `status`, `domain`, `dataOwner`)
 - **Other levels**: Use level prefix with dot notation (e.g., `schema.type`, `schema.properties.piiCategory`)
+- **A property's own schema**: In a `schema.properties` condition, `schema.<name>` reads the schema that owns the property. Standard fields work directly (`schema.physicalType == 'table'`); a custom property of that schema is matched by its name (`schema.retentionClass == 'long'`).
 
 Examples:
 - `status == 'active'`

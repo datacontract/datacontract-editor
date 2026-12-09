@@ -15,6 +15,8 @@ import { getValueWithPath } from '../store';
  * Property resolution:
  * - Direct property names check context first, then root level
  * - Dotted paths (e.g., 'schema.type') resolve from root yamlParts
+ * - At property level the caller puts the owning schema in `context.schema`; a
+ *   `schema.<name>` path then reads that object, including its custom properties
  *
  * @param {string} condition - Expression string
  * @param {Object} yamlParts - Parsed YAML data (root level)
@@ -140,6 +142,12 @@ function resolveValue(expr, yamlParts, context) {
 	// If path contains a dot and starts with a known level prefix, resolve from root
 	// Otherwise, check context first (for local custom properties), then root
 	if (propertyPath.includes('.')) {
+		// Property-level evaluation: `schema` at the root is a list, so a path like
+		// `schema.physicalType` only makes sense against the owning schema object,
+		// which the caller passes in the context.
+		if (context?.schema && propertyPath.startsWith('schema.')) {
+			return resolveSchemaReference(context.schema, propertyPath.slice('schema.'.length));
+		}
 		// Dotted path - resolve from root
 		return getValueWithPath(yamlParts, propertyPath);
 	}
@@ -156,6 +164,30 @@ function resolveValue(expr, yamlParts, context) {
 
 	// Fall back to root level
 	return getValueWithPath(yamlParts, propertyPath);
+}
+
+/**
+ * Resolve a path relative to a schema object.
+ *
+ * Standard fields are read directly. Otherwise the schema's custom properties are
+ * searched: they are stored as a list of `{ property, value }` entries (object form is
+ * accepted too), so `schema.retentionClass` finds the entry named `retentionClass`.
+ */
+function resolveSchemaReference(schema, path) {
+	const direct = getValueWithPath(schema, path);
+	if (direct !== undefined) return direct;
+
+	const [name, ...rest] = path.split('.');
+	const customProperties = schema?.customProperties;
+	let value;
+	if (Array.isArray(customProperties)) {
+		value = customProperties.find((entry) => entry?.property === name)?.value;
+	} else if (customProperties && typeof customProperties === 'object') {
+		value = customProperties[name];
+	}
+
+	if (value === undefined) return undefined;
+	return rest.length > 0 ? getValueWithPath(value, rest.join('.')) : value;
 }
 
 /**
