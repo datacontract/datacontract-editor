@@ -35,6 +35,7 @@ import {useDefinition} from '../../hooks/useDefinition.js';
 import PhysicalTypeCombobox from '../ui/TypeSelector/PhysicalTypeCombobox.jsx';
 import {useActiveServerType} from '../../hooks/useActiveServerType.js';
 import {formatExample} from '../../utils/previewSchemaUtils.js';
+import {schemaIndexFromPropertyPath} from '../../utils/schemaPathBuilder.js';
 
 // Number of values that are actually set: non-empty strings/arrays/objects,
 // numbers, and `true` (a `false` flag is the default and doesn't count).
@@ -157,6 +158,14 @@ const PropertyDetailsPanel = ({ property, propertyPath, onUpdate, onDelete, focu
     }, {});
   }, [property.customProperties]);
 
+  // The property's own schema, read from its path (`schema[n]...`). Property-level
+  // conditions reference it as `schema.<name>`; the root `schema` key is a list.
+  const owningSchema = useMemo(() => {
+    const schemaIndex = schemaIndexFromPropertyPath(propertyPath);
+    if (schemaIndex === null) return null;
+    return yamlParts?.schema?.[schemaIndex] ?? null;
+  }, [propertyPath, yamlParts]);
+
   // Build context for condition evaluation (includes property values + custom properties)
   const propertyContext = useMemo(() => ({
     name: property.name,
@@ -172,7 +181,8 @@ const PropertyDetailsPanel = ({ property, propertyPath, onUpdate, onDelete, focu
     classification: property.classification,
     criticalDataElement: property.criticalDataElement,
     ...customPropertiesLookup,
-  }), [property, customPropertiesLookup]);
+    schema: owningSchema,
+  }), [property, customPropertiesLookup, owningSchema]);
 
   // Handle custom property changes - stores as array format per ODCS standard
   const updateCustomProperty = useCallback((propName, value) => {

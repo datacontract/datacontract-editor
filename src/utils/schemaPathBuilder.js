@@ -74,6 +74,16 @@ export function buildPropertiesArrayPath(schemaIdx, propPath, isItems = false) {
 }
 
 /**
+ * Extract the schema index from a property path.
+ * @param {string} path - Path like "schema[0].properties[2].items.properties[1]"
+ * @returns {number|null} Schema index, or null when the path is not rooted at a schema
+ */
+export function schemaIndexFromPropertyPath(path) {
+    const match = /^schema\[(\d+)\]/.exec(path || '');
+    return match ? Number(match[1]) : null;
+}
+
+/**
  * Extract parent path and index from a bracket-notation path
  * @param {string} path - Path like "schema[0].properties[2]"
  * @returns {{parentPath: string, index: number}|null} Parent path and index, or null if invalid
