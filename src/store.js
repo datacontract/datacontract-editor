@@ -8,6 +8,7 @@ import { getStorageConfig } from './utils/persistence.js';
 import { isSafeKey } from './utils/safeProperty.js';
 import { createAuthoritativeDefinitionsSlice, initialAuthoritativeDefinitionsState } from './lib/authoritativeDefinitionsSlice.js';
 import { createAutoValuesSlice } from './lib/autoValuesSlice.js';
+import { createHostProblemsSlice } from './lib/hostProblemsSlice.js';
 import { createBrowsePanelSlice } from './components/browse/browsePanelSlice.js';
 import { createDiagramHistorySlice } from './components/diagram/diagramHistorySlice.js';
 import { createTestActions } from './services/testRunner.js';
@@ -333,6 +334,7 @@ export function defaultStoreConfig(set, get) {
 			dataProducts: null, // { upstreamUrl, productsUrl, contractsBaseUrl } for the data products browse panel
 			assets: null, // { url, catalogUrl, serversUrl, serverDefaultsUrl, assetDetailsUrlTemplate } for the assets browse panel and the server typeahead
 			autoValues: null, // { url } deriving the values of custom properties configured with `auto: true`
+			problems: null, // { url } checking the document for problems only the host can find
       managedTags: [], // [{tag: 'tag1', href: 'https://...'}, ...]
       allowUnmanagedTags: true,
 			customizations: null, // See CUSTOMIZATION.md for documentation
@@ -344,6 +346,7 @@ export function defaultStoreConfig(set, get) {
 		lastAppliedAiChange: null, // { originalYaml, summary } - for unapply
 		...authoritativeDefinitionsSlice,
 		...createAutoValuesSlice(set, get),
+		...createHostProblemsSlice(set, get),
 		...createBrowsePanelSlice(set),
 		...createDiagramHistorySlice(set, get),
 		...actions,
@@ -361,7 +364,7 @@ const defaultEditorStore = create()(
 		? persist(defaultStoreConfig, {
 			name: 'editor-store',
 			storage: storageConfig,
-			partialize: ({ authoritativeDefinitions, autoValues, isTestRunning, ...rest }) => rest, // eslint-disable-line no-unused-vars
+			partialize: ({ authoritativeDefinitions, autoValues, hostProblems, isTestRunning, ...rest }) => rest, // eslint-disable-line no-unused-vars
 			merge: (persistedState, currentState) => {
 				// Deep merge editorConfig, ensuring empty strings don't override build-time defaults
 				const persistedAi = persistedState?.editorConfig?.ai || {};

@@ -238,6 +238,10 @@ init({
     url: '/api/auto-values'          // POST { yaml } -> { properties: { <property>: { values, detail?, warning? } } }
   },
 
+  problems: {                        // Problems of the document that only the host can find
+    url: '/api/problems'             // POST { yaml } -> { problems: [{ message, line }] }, lines counted from 1
+  },
+
   // Advanced
   persistence: 'none',              // 'localStorage', 'sessionStorage', or 'none' (default: 'none')
   basePath: null,                    // Base path for assets
