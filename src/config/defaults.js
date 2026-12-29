@@ -12,7 +12,7 @@ export const DEFAULT_AI_CONFIG = {
   provider: import.meta.env.VITE_AI_PROVIDER || 'openai',
   endpoint: import.meta.env.VITE_AI_ENDPOINT || '',
   apiKey: import.meta.env.VITE_AI_API_KEY || '',
-  model: import.meta.env.VITE_AI_MODEL || 'gpt-4o',
+  model: import.meta.env.VITE_AI_MODEL || 'gpt-5.4',
   authHeader: import.meta.env.VITE_AI_AUTH_HEADER || 'bearer',
   maxTokens: 16384,
   temperature: 0.7,
