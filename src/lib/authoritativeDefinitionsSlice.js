@@ -8,6 +8,9 @@ export const initialAuthoritativeDefinitionsState = {
   error: null,
 };
 
+// Rows that mount or change together ask for their links within a few milliseconds of each other.
+const LATE_LOOKUP_WINDOW_MS = 20;
+
 /**
  * Store slice that batch-fetches authoritativeDefinitions on load and serves
  * them from a cache. Mixed into both the standalone and embedded stores.
@@ -19,10 +22,39 @@ export function createAuthoritativeDefinitionsSlice(set, get) {
   let batchPromise = null;
   const inflight = new Map();
 
-  const getAcceptHeader = () =>
-    get().editorConfig?.semantics?.definitionAcceptHeader || 'application/json';
+  let lateLookup = null; // { urls, promise } while it still collects urls
 
   const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
+  // Links added after the load batch (several columns linked at once) miss the cache together.
+  // Collect them into one request: a request per link overloads the backend.
+  const fetchLateDefinition = (batchResolveUrl, abs) => {
+    if (!lateLookup) {
+      const urls = [];
+      const promise = new Promise((resolve) => setTimeout(resolve, LATE_LOOKUP_WINDOW_MS)).then(async () => {
+        lateLookup = null;
+        const gen = generation;
+        const map = (await fetchAuthoritativeDefinitionsBatch(batchResolveUrl, urls, 'application/json')) || {};
+        // The endpoint echoes the request url as the map key; a missing/null entry means "no match".
+        const resolved = Object.fromEntries(urls.map((url) => [url, has(map, url) ? map[url] : null]));
+        if (gen === generation) {
+          set((state) => ({
+            authoritativeDefinitions: {
+              ...state.authoritativeDefinitions,
+              byUrl: { ...state.authoritativeDefinitions.byUrl, ...resolved },
+            },
+          }));
+        }
+        return resolved;
+      });
+      lateLookup = { urls, promise };
+    }
+    lateLookup.urls.push(abs);
+    return lateLookup.promise.then((resolved) => resolved[abs]);
+  };
+
+  const getAcceptHeader = () =>
+    get().editorConfig?.semantics?.definitionAcceptHeader || 'application/json';
 
   return {
     authoritativeDefinitions: { ...initialAuthoritativeDefinitionsState },
@@ -92,23 +124,9 @@ export function createAuthoritativeDefinitionsSlice(set, get) {
       }
 
       if (inflight.has(abs)) return inflight.get(abs);
-      const gen = generation;
-      const p = (async () => {
-        // Resolve the cache miss through the batch endpoint rather than a direct GET,
-        // so external/IRI references resolve too. The endpoint echoes the request url
-        // as the map key; a missing/null entry means "no match".
-        const map = await fetchAuthoritativeDefinitionsBatch(batchResolveUrl, [abs], 'application/json');
-        const data = map && has(map, abs) ? map[abs] : null;
-        if (gen === generation) {
-          set((state) => ({
-            authoritativeDefinitions: {
-              ...state.authoritativeDefinitions,
-              byUrl: { ...state.authoritativeDefinitions.byUrl, [abs]: data },
-            },
-          }));
-        }
-        return data;
-      })();
+      // Resolve the cache miss through the batch endpoint rather than a direct GET,
+      // so external/IRI references resolve too.
+      const p = fetchLateDefinition(batchResolveUrl, abs);
       inflight.set(abs, p);
       try {
         return await p;
