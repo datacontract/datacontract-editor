@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useEditorStore } from '../../store';
 import { getSchemaFilename } from '../../services/schemaRegistry.js';
+import { placesOf } from '../../lib/problemPlace.js';
 
 /**
  * Footer naming the schema in use. The document's own ODCS version is edited under Fundamentals.
@@ -30,6 +31,10 @@ const WarningsPanel = ({ onMarkerClick }) => {
   const { t } = useTranslation();
   const markers = useEditorStore((state) => state.markers);
   const schemaUrl = useEditorStore((state) => state.schemaUrl);
+  const yaml = useEditorStore((state) => state.yaml);
+  // A line number only means something next to the text.
+  const showsYaml = useEditorStore((state) => state.currentView === 'yaml');
+  const places = useMemo(() => placesOf(yaml, markers), [yaml, markers]);
 
   const handleMarkerClick = (marker) => {
     if (onMarkerClick) {
@@ -90,9 +95,11 @@ const WarningsPanel = ({ onMarkerClick }) => {
                   <p className="text-sm text-gray-800 dark:text-gray-200 break-words">
                     {marker.message}
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                    {t('warnings.lineColumn', { line: marker.startLineNumber, column: marker.startColumn })}
-                  </p>
+                  {(places[index] || showsYaml) && (
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 break-words">
+                      {[places[index], showsYaml && t('warnings.line', { line: marker.startLineNumber })].filter(Boolean).join(' · ')}
+                    </p>
+                  )}
                 </div>
               </div>
             </button>

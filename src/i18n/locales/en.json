@@ -669,7 +669,7 @@
       "subtitle": "Your YAML is valid with no errors or warnings."
     },
     "problems": "Problems ({{count}})",
-    "lineColumn": "Line {{line}}, Column {{column}}",
+    "line": "Line {{line}}",
     "apiVersion": {
       "document": "Document {{version}}",
       "schema": "Schema default {{version}}"
