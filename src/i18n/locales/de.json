@@ -668,7 +668,9 @@
       "title": "Keine Probleme gefunden",
       "subtitle": "Dein YAML ist gültig, ohne Fehler oder Warnungen."
     },
+    "blocking": "Verhindert das Speichern ({{count}})",
     "problems": "Probleme ({{count}})",
+    "other": "Weitere Probleme ({{count}})",
     "lineColumn": "Zeile {{line}}, Spalte {{column}}",
     "apiVersion": {
       "document": "Dokument {{version}}",

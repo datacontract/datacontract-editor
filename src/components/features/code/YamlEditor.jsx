@@ -227,7 +227,7 @@ const YamlEditor = forwardRef(({ schemaUrl }, ref) => {
         const model = editorRef.current?.getModel();
         if (!mounted || !model) return;
         const { editor, MarkerSeverity } = monacoRef.current;
-        editor.setModelMarkers(model, 'host', toHostMarkers(hostProblems, model, MarkerSeverity.Error));
+        editor.setModelMarkers(model, 'host', toHostMarkers(hostProblems, model, MarkerSeverity));
     }, [hostProblems, mounted]);
 
     // Scroll to specific line when requested from navigation
