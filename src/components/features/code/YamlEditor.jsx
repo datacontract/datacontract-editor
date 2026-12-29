@@ -6,6 +6,7 @@ import { configureMonacoYaml } from 'monaco-yaml';
 import { useEditorStore } from '../../../store.js';
 import { loadSchema, mergeSchema } from '../../../services/schemaRegistry.js';
 import { registerSchemaCompletionProvider } from '../../../services/schemaCompletionProvider.js';
+import { toHostMarkers } from '../../../lib/hostProblemsSlice.js';
 
 const YamlEditor = forwardRef(({ schemaUrl }, ref) => {
 		const { t } = useTranslation();
@@ -24,6 +25,9 @@ const YamlEditor = forwardRef(({ schemaUrl }, ref) => {
     const baselineYaml = useEditorStore((state) => state.baselineYaml);
     const customizations = useEditorStore((state) => state.editorConfig?.customizations);
     const currentView = useEditorStore((state) => state.currentView);
+    const hostProblems = useEditorStore((state) => state.hostProblems);
+    const refreshHostProblems = useEditorStore((state) => state.refreshHostProblems);
+    const [mounted, setMounted] = useState(false);
     const location = useLocation();
 
     const hasChanges = yaml !== baselineYaml;
@@ -47,6 +51,7 @@ const YamlEditor = forwardRef(({ schemaUrl }, ref) => {
     const handleEditorDidMount = (editor, monaco) => {
         editorRef.current = editor;
         monacoRef.current = monaco;
+        setMounted(true);
         configureEditor(monaco);
 
         // Register ODCS schema completion provider
@@ -210,6 +215,20 @@ const YamlEditor = forwardRef(({ schemaUrl }, ref) => {
             }, 200);
         }
     }, [editorYaml, setMarkers]);
+
+    // Ask the host once editing pauses. Its problems go to Monaco under an owner of their own, so
+    // that monaco-yaml doesn't clear them, and reach the store with all other markers.
+    useEffect(() => {
+        const timer = setTimeout(() => refreshHostProblems(), 600);
+        return () => clearTimeout(timer);
+    }, [yaml, refreshHostProblems]);
+
+    useEffect(() => {
+        const model = editorRef.current?.getModel();
+        if (!mounted || !model) return;
+        const { editor, MarkerSeverity } = monacoRef.current;
+        editor.setModelMarkers(model, 'host', toHostMarkers(hostProblems, model, MarkerSeverity.Error));
+    }, [hostProblems, mounted]);
 
     // Scroll to specific line when requested from navigation
     useEffect(() => {
