@@ -32,8 +32,6 @@ const WarningsPanel = ({ onMarkerClick }) => {
   const markers = useEditorStore((state) => state.markers);
   const schemaUrl = useEditorStore((state) => state.schemaUrl);
   const yaml = useEditorStore((state) => state.yaml);
-  // A line number only means something next to the text.
-  const showsYaml = useEditorStore((state) => state.currentView === 'yaml');
   const places = useMemo(() => placesOf(yaml, markers), [yaml, markers]);
 
   const handleMarkerClick = (marker) => {
@@ -95,11 +93,10 @@ const WarningsPanel = ({ onMarkerClick }) => {
                   <p className="text-sm text-gray-800 dark:text-gray-200 break-words">
                     {marker.message}
                   </p>
-                  {(places[index] || showsYaml) && (
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 break-words">
-                      {[places[index], showsYaml && t('warnings.line', { line: marker.startLineNumber })].filter(Boolean).join(' · ')}
-                    </p>
-                  )}
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 break-words">
+                    {places[index] && `${places[index]} · `}
+                    {t('warnings.lineColumn', { line: marker.startLineNumber, column: marker.startColumn })}
+                  </p>
                 </div>
               </div>
             </button>
