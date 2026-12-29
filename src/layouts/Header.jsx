@@ -7,6 +7,7 @@ import {Menu, MenuButton, MenuItem, MenuItems} from '@headlessui/react';
 import {FileSelectionModal} from '../components/ui/FileSelectionModal.jsx';
 import Modal from '../components/ui/Modal.jsx';
 import exampleYaml from '../example.yaml?raw';
+import { useListedProblems } from '../hooks/useListedProblems.js';
 
 // Hamburger menu icon component
 const HamburgerIcon = () => (
@@ -38,7 +39,7 @@ const Header = () => {
 	const isWarningsVisible = useEditorStore((state) => state.isWarningsVisible);
 	const isTestResultsVisible = useEditorStore((state) => state.isTestResultsVisible);
 	const testResults = useEditorStore((state) => state.testResults);
-	const markers = useEditorStore((state) => state.markers);
+	const problems = useListedProblems();
 	const currentView = useEditorStore((state) => state.currentView);
 	const setView = useEditorStore((state) => state.setView);
 	const yaml = useEditorStore((state) => state.yaml);
@@ -58,7 +59,8 @@ const Header = () => {
 	const isServerMode = backend.getBackendName() === 'Server Storage' || editorMode === 'CLI';
 	const [showParseErrorModal, setShowParseErrorModal] = useState(false);
 	// Calculate problem count
-	const totalCount = markers.length;
+	const totalCount = problems.length;
+	const blocksSaving = problems.some((problem) => problem.blocksSaving);
 
 	// Calculate test problem count from checks
 	const getTestProblemCount = () => {
@@ -567,7 +569,7 @@ const Header = () => {
                         </span>
 											) : (
 												<span
-													className="lg:ml-1.5 inline-flex items-center rounded-full px-1.5 py-[1.5px] text-[0.6rem] font-medium bg-red-100 text-red-700">
+													className={`lg:ml-1.5 inline-flex items-center rounded-full px-1.5 py-[1.5px] text-[0.6rem] font-medium ${blocksSaving ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
                           {totalCount}
                         </span>
 											)}

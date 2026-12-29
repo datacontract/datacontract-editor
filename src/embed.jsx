@@ -99,7 +99,7 @@ const DEFAULT_CONFIG = {
   filePath: null,
 
   // Callbacks
-  onSave: null,        // (yaml, { markers, yamlParseError }) => void | false
+  onSave: null,        // (yaml, { markers, yamlParseError }) => void | false, or a promise of it
   onCancel: null,      // () => void - only for EMBEDDED mode
   onDelete: null,      // () => void - only for EMBEDDED mode
   showDelete: true,    // boolean - show Delete button in EMBEDDED mode (default: true)
@@ -305,9 +305,10 @@ function createConfiguredStore(config) {
 				// Use custom onSave callback if provided
 				if (config.onSave) {
 					const { markers, yamlParseError } = get();
-					const result = config.onSave(yaml, { markers, yamlParseError });
+					const result = await config.onSave(yaml, { markers, yamlParseError });
 					if (result !== false) {
-						set({ isDirty: false, baselineYaml: yaml });
+						// Editing may have gone on while the host was saving.
+						set({ isDirty: get().yaml !== yaml, baselineYaml: yaml });
 					}
 					return;
 				}

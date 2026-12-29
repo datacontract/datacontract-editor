@@ -13,16 +13,17 @@ function entryName(node) {
 }
 
 /**
- * Where in the document each marker is, for people to read, such as `orders / total / logicalType`.
- * Empty for the document as a whole. Entries of a list are named, or numbered from 1. Plain values
- * in a list, such as tags, stand for themselves in the message.
+ * Where in the document each marker is: `place` for people to read, such as `orders / total /
+ * logicalType`, and `path`, the JSON pointer of the value. Both are empty for the document as a
+ * whole. Entries of a list are named in the place, or numbered from 1. Plain values in a list, such
+ * as tags, stand for themselves in the message.
  */
-export function placesOf(yaml, markers) {
+export function locate(yaml, markers) {
   const lineCounter = new LineCounter();
   const doc = parseDocument(yaml, { lineCounter, logLevel: 'silent' });
   return markers.map((marker) => {
     const lineStart = lineCounter.lineStarts[marker.startLineNumber - 1];
-    return lineStart === undefined ? '' : placeAt(doc.contents, lineStart + marker.startColumn - 1, marker);
+    return lineStart === undefined ? { place: '', path: '' } : placeAt(doc.contents, lineStart + marker.startColumn - 1, marker);
   });
 }
 
@@ -30,6 +31,7 @@ function placeAt(root, offset, marker) {
   // A missing property is marked with one character at the start of the object that lacks it.
   const marksStart = marker.endLineNumber === marker.startLineNumber && marker.endColumn - marker.startColumn <= 1;
   const steps = [];
+  const pointer = [];
   let node = root;
   while (node) {
     if (isMap(node)) {
@@ -37,12 +39,14 @@ function placeAt(root, offset, marker) {
       const pair = node.items.find((item) => offset < (item.value?.range?.[1] ?? item.key?.range?.[1] ?? 0));
       if (!pair || offset < pair.key.range[0]) break;
       steps.push(String(pair.key.value ?? pair.key));
+      pointer.push(steps.at(-1));
       if (offset < pair.key.range[1]) break;
       node = pair.value;
     } else if (isSeq(node)) {
       // The dash of an entry belongs to the entry.
       const index = node.items.findIndex((item) => offset < (item?.range?.[1] ?? 0));
       const entry = node.items[index];
+      if (index >= 0) pointer.push(index);
       if (!isMap(entry) && !isSeq(entry)) break;
       const name = entryName(entry);
       // The names of tables and columns speak for themselves.
@@ -54,5 +58,6 @@ function placeAt(root, offset, marker) {
       break;
     }
   }
-  return steps.join(' / ');
+  const path = pointer.map((step) => `/${String(step).replace(/~/g, '~0').replace(/\//g, '~1')}`).join('');
+  return { place: steps.join(' / '), path };
 }

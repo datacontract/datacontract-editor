@@ -1,7 +1,8 @@
 /**
  * Store slice holding the problems of the document that only the host can find, such as tags the
  * organization doesn't manage. The editor POSTs `{ yaml }` to `editorConfig.problems.url` and gets
- * back `{ problems: [{ message, line }] }`, with lines counted from 1.
+ * back `{ problems: [{ message, line, path, property, blocksSaving, foundByEditor }] }`, with lines
+ * counted from 1. See CONFIGURATION.md for the optional ones.
  *
  * The previous problems stay in place while a check runs, so the count does not flicker on every
  * edit. They are cleared when a check fails: they might be fixed already. A response that arrives
@@ -47,13 +48,14 @@ export async function fetchHostProblems(url, yaml) {
 
 /**
  * Monaco markers for the host's problems, each spanning the text of its line. The document may
- * have become shorter since it was checked, so a line past its end moves to the last one.
+ * have become shorter since it was checked, so a line past its end moves to the last one. Problems
+ * that the editor finds too are marked already, see listedProblems.
  */
-export function toHostMarkers(problems, model, severity) {
-  return problems.map(({ message, line }) => {
+export function toHostMarkers(problems, model, severities) {
+  return problems.filter((problem) => !problem.foundByEditor).map(({ message, line, blocksSaving }) => {
     const lineNumber = Math.min(Math.max(line || 1, 1), model.getLineCount());
     return {
-      severity,
+      severity: blocksSaving === false ? severities.Warning : severities.Error,
       message,
       startLineNumber: lineNumber,
       startColumn: model.getLineFirstNonWhitespaceColumn(lineNumber) || 1,

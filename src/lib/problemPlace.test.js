@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { placesOf } from './problemPlace.js';
+import { locate } from './problemPlace.js';
+
+const placesOf = (yaml, markers) => locate(yaml, markers).map(({ place }) => place);
 
 const yaml = `id: orders
 tags: [a, made-up]

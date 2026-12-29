@@ -668,7 +668,9 @@
       "title": "Inga problem hittades",
       "subtitle": "Din YAML är giltig utan fel eller varningar."
     },
+    "blocking": "Hindrar att spara ({{count}})",
     "problems": "Problem ({{count}})",
+    "other": "Övriga problem ({{count}})",
     "lineColumn": "Rad {{line}}, kolumn {{column}}",
     "apiVersion": {
       "document": "Dokument {{version}}",

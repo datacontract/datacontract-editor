@@ -69,13 +69,18 @@ describe('toHostMarkers', () => {
   };
 
   it('marks the text of the line', () => {
-    expect(toHostMarkers([{ message: 'm', line: 2 }], model, 8)).toEqual([
+    expect(toHostMarkers([{ message: 'm', line: 2 }], model, { Error: 8, Warning: 4 })).toEqual([
       { severity: 8, message: 'm', startLineNumber: 2, startColumn: 3, endLineNumber: 2, endColumn: 6 },
     ]);
   });
 
   it('moves a line past the end to the last one, and a missing line to the first', () => {
-    const markers = toHostMarkers([{ message: 'm', line: 9 }, { message: 'm' }], model, 8);
+    const markers = toHostMarkers([{ message: 'm', line: 9 }, { message: 'm' }], model, { Error: 8, Warning: 4 });
     expect(markers.map((marker) => marker.startLineNumber)).toEqual([2, 1]);
+  });
+
+  it('shows what does not block saving as a warning, and leaves out what the editor finds itself', () => {
+    const problems = [{ message: 'a', blocksSaving: false }, { message: 'b', blocksSaving: true }, { message: 'c', foundByEditor: true }];
+    expect(toHostMarkers(problems, model, { Error: 8, Warning: 4 }).map(({ message, severity }) => [message, severity])).toEqual([['a', 4], ['b', 8]]);
   });
 });
