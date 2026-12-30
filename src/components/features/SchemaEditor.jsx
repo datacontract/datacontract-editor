@@ -32,6 +32,7 @@ import SynonymsEditor from '../ui/SynonymsEditor.jsx';
 import ContextEditor from '../ui/ContextEditor.jsx';
 import { useSchemaProperty } from '../../hooks/useSchemaCapability.js';
 import useMeasuredColumns from './schema/useMeasuredColumns.js';
+import { asList, asObject, asText } from '../../utils/lenientValues.js';
 
 const SchemaEditor = ({schemaIndex}) => {
 	const {t} = useTranslation();
@@ -447,7 +448,7 @@ const SchemaEditor = ({schemaIndex}) => {
 						{schema?.[schemaIndex] ? (
 							<div className="relative">
 								<h3 className="text-base font-semibold leading-6 text-gray-900">
-									{schema[schemaIndex].name || schema[schemaIndex].businessName || t('schema.untitled')}
+									{asText(schema[schemaIndex].name || schema[schemaIndex].businessName) || t('schema.untitled')}
 								</h3>
 								<p className="mt-1 text-xs leading-4 text-gray-500 mb-4">{t('schema.description')}</p>
 								<button
@@ -544,7 +545,7 @@ const SchemaEditor = ({schemaIndex}) => {
 																	onChange={(id) => id
 																		? setValue(`schema[${schemaIndex}].id`, id)
 																		: removeValue(`schema[${schemaIndex}].id`)}
-																	siblingIds={schema.filter((_, i) => i !== schemaIndex).map((s) => s.id).filter(Boolean)}
+																	siblingIds={asList(schema).filter((_, i) => i !== schemaIndex).map((s) => s?.id).filter(Boolean)}
 																/>
 															</div>
 														)}
@@ -830,7 +831,7 @@ const SchemaEditor = ({schemaIndex}) => {
 										</div>
 
 										{/* Properties List with Drag-and-Drop (DndContext provided app-level by EditorDndProvider) */}
-										{schema[schemaIndex].properties && schema[schemaIndex].properties.length > 0 ? (
+										{Array.isArray(schema[schemaIndex].properties) && schema[schemaIndex].properties.length > 0 ? (
 											<SortableContext
 												items={schema[schemaIndex].properties.map((_, idx) => `prop-${schemaIndex}-${idx}`)}
 												strategy={verticalListSortingStrategy}
@@ -841,7 +842,7 @@ const SchemaEditor = ({schemaIndex}) => {
 													{schema[schemaIndex].properties.map((property, propIndex) => (
 														<PropertyRow
 															key={`prop-${schemaIndex}-${propIndex}`}
-															property={property}
+															property={asObject(property)}
 															propIndex={propIndex}
 															schemaIdx={schemaIndex}
 															depth={0}

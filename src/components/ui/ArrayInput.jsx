@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { asList, asText } from '../../utils/lenientValues.js';
 
 /**
  * ArrayInput component for editing array of strings
  * Allows adding/removing items dynamically
  */
-const ArrayInput = ({ label, value = [], onChange, placeholder, helpText }) => {
+const ArrayInput = ({ label, value: givenValue, onChange, placeholder, helpText }) => {
+  const value = asList(givenValue);
   const { t } = useTranslation();
   const resolvedPlaceholder = placeholder === undefined ? t('arrayInput.placeholder') : placeholder;
   const [newItem, setNewItem] = useState('');
@@ -39,7 +41,7 @@ const ArrayInput = ({ label, value = [], onChange, placeholder, helpText }) => {
         <div className="mb-1 space-y-0.5">
           {value.map((item, index) => (
             <div key={index} className="flex items-center gap-1 bg-gray-50 px-1.5 py-0.5 rounded text-xs">
-              <span className="flex-1 text-gray-700">{item}</span>
+              <span className="flex-1 text-gray-700">{asText(item)}</span>
               <button
                 type="button"
                 onClick={() => handleRemove(index)}

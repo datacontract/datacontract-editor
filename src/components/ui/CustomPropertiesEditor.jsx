@@ -8,6 +8,7 @@ import TypeChangeWarning from './TypeChangeWarning.jsx';
 import { usePendingTypeChange } from '../../hooks/usePendingTypeChange.js';
 import { useSchemaProperty } from '../../hooks/useSchemaCapability.js';
 import { StableIdAdvancedSection } from './StableIdField.jsx';
+import { asObject } from '../../utils/lenientValues.js';
 
 // A value is "empty" when there is nothing to lose by changing its type.
 const isEmptyValue = (val) =>
@@ -43,13 +44,13 @@ const CustomPropertiesEditor = ({ value, onChange, showDescription = false, mana
   // Filter out properties that are managed by customization fields
   const managedSet = managedProperties.length > 0 ? new Set(managedProperties) : null;
   const displayedValue = managedSet
-    ? normalizedValue.filter((item) => !managedSet.has(item.property))
+    ? normalizedValue.filter((item) => !managedSet.has(item?.property))
     : normalizedValue;
 
   // Map displayed index back to normalizedValue index
   const displayedIndices = managedSet
     ? normalizedValue.reduce((acc, item, i) => {
-        if (!managedSet.has(item.property)) acc.push(i);
+        if (!managedSet.has(item?.property)) acc.push(i);
         return acc;
       }, [])
     : normalizedValue.map((_, i) => i);
@@ -70,7 +71,7 @@ const CustomPropertiesEditor = ({ value, onChange, showDescription = false, mana
   const handleUpdate = (displayIndex, fieldName, fieldValue) => {
     const realIndex = displayedIndices[displayIndex];
     const updatedArray = [...normalizedValue];
-    updatedArray[realIndex] = { ...updatedArray[realIndex], [fieldName]: fieldValue };
+    updatedArray[realIndex] = { ...asObject(updatedArray[realIndex]), [fieldName]: fieldValue };
     onChange(updatedArray);
   };
 
@@ -92,7 +93,7 @@ const CustomPropertiesEditor = ({ value, onChange, showDescription = false, mana
       {displayedValue.map((item, index) => (
         <CustomPropertyCard
           key={displayedIndices[index]}
-          item={item}
+          item={asObject(item)}
           index={index}
           showDescription={showDescription}
           siblingIds={normalizedValue.filter((_, i) => i !== displayedIndices[index]).map((p) => p?.id).filter(Boolean)}

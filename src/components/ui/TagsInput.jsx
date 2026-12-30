@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next';
 import {Combobox, ComboboxInput, ComboboxOption, ComboboxOptions} from '@headlessui/react';
 import Tooltip from './Tooltip.jsx';
 import QuestionMarkCircleIcon from './icons/QuestionMarkCircleIcon.jsx';
+import { asList, asText } from '../../utils/lenientValues.js';
 
 const TagsInput = ({
                      label,
-                     value = [],
+                     value: givenValue,
                      onChange,
                      managedTags = [],
                      allowUnmanagedTags = true,
@@ -18,6 +19,7 @@ const TagsInput = ({
   const { t } = useTranslation();
   const resolvedLabel = label === undefined ? t('tags.label') : label;
   const resolvedPlaceholder = placeholder === undefined ? t('tags.placeholder') : placeholder;
+  const value = useMemo(() => asList(givenValue), [givenValue]);
   const [newTag, setNewTag] = useState('');
   const inputRef = useRef(null);
 
@@ -33,7 +35,7 @@ const TagsInput = ({
     .map(([, managedTag]) => managedTag.tag), [managedTagsMap, value, newTag])
     .slice(0, 100);
 
-  const doesTagExist = (tag) => value.some((existingTag) => existingTag.toLowerCase() === tag.trim().toLowerCase());
+  const doesTagExist = (tag) => value.some((existingTag) => asText(existingTag).toLowerCase() === tag.trim().toLowerCase());
   const canTagBeAdded = (tag) => !doesTagExist(tag) && (allowUnmanagedTags || managedTagsMap.has(tag.trim().toLowerCase()));
 
   const handleAdd = (tag) => {
@@ -79,7 +81,7 @@ const TagsInput = ({
         {/* Display existing tags */}
         {value && value.length > 0 && (
           <div className="flex items-center flex-wrap">
-            {value.map((existingTag, index) => {
+            {value.map(asText).map((existingTag, index) => {
               const existingTagIsManaged = managedTagsMap.has(existingTag.toLowerCase());
 
               if (!allowUnmanagedTags && !existingTagIsManaged) return (

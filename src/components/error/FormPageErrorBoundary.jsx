@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import { useEditorStore } from '../../store.js';
 import i18n from '../../i18n';
@@ -9,6 +10,7 @@ import i18n from '../../i18n';
 const FormPageErrorBoundary = ({ children, pageName = 'form' }) => {
   const setView = useEditorStore((state) => state.setView);
   const yaml = useEditorStore((state) => state.yaml);
+  const { pathname } = useLocation();
 
   const fallback = ({ error, resetError }) => (
     <div className="flex items-center justify-center h-full p-4 bg-white">
@@ -76,7 +78,7 @@ const FormPageErrorBoundary = ({ children, pageName = 'form' }) => {
   return (
     <ErrorBoundary
       fallback={fallback}
-      resetKeys={[yaml]}
+      resetKeys={[yaml, pathname]}
       onError={(error, errorInfo) => {
         console.error('Form page error:', pageName, {
           error,
