@@ -15,6 +15,7 @@ import ValidatedInput from '../components/ui/ValidatedInput.jsx';
 import ValidatedTextarea from '../components/ui/ValidatedTextarea.jsx';
 import { ValidatedCombobox } from '../components/ui/index.js';
 import { useTranslation } from 'react-i18next';
+import { asList, asObject } from '../utils/lenientValues.js';
 
 const Team = () => {
   const { t } = useTranslation();
@@ -23,7 +24,7 @@ const Team = () => {
   const editorConfig = useEditorStore((state) => state.editorConfig);
   const yamlParts = useEditorStore((state) => state.yamlParts);
 
-	const members = team && !Array.isArray(team) && team?.members ? team.members : [];
+	const members = asList(asObject(team).members);
 
   // Get customization config for team level
   const { customProperties: customPropertyConfigs, customSections } = useCustomization('team');
@@ -145,7 +146,7 @@ const Team = () => {
   const updateMember = (index, field, value) => {
     const updatedMembers = [...members];
     updatedMembers[index] = {
-      ...updatedMembers[index],
+      ...asObject(updatedMembers[index]),
       [field]: value || undefined
     };
     updateMembersArray(updatedMembers);
@@ -330,7 +331,7 @@ const Team = () => {
                       {members.map((member, index) => (
                         <TeamMember
                           key={index}
-                          member={member}
+                          member={asObject(member)}
                           index={index}
                           onUpdate={updateMember}
                           onRemove={removeMember}

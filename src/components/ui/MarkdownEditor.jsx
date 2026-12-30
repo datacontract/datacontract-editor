@@ -4,6 +4,7 @@ import EasyMDE from 'easymde';
 import 'easymde/dist/easymde.min.css';
 import Tooltip from './Tooltip.jsx';
 import QuestionMarkCircleIcon from './icons/QuestionMarkCircleIcon.jsx';
+import { asText } from '../../utils/lenientValues.js';
 
 const MarkdownEditor = ({
   name,
@@ -26,7 +27,7 @@ const MarkdownEditor = ({
 
   onChangeRef.current = onChange;
 
-  const strValue = value || '';
+  const strValue = asText(value);
   const trimmed = strValue.trim();
 
   const errorMessages = useMemo(() => {

@@ -35,6 +35,7 @@ import {useDefinition} from '../../hooks/useDefinition.js';
 import PhysicalTypeCombobox from '../ui/TypeSelector/PhysicalTypeCombobox.jsx';
 import {useActiveServerType} from '../../hooks/useActiveServerType.js';
 import {formatExample} from '../../utils/previewSchemaUtils.js';
+import { asList } from '../../utils/lenientValues.js';
 
 // Number of values that are actually set: non-empty strings/arrays/objects,
 // numbers, and `true` (a `false` flag is the default and doesn't count).
@@ -213,8 +214,8 @@ const PropertyDetailsPanel = ({ property, propertyPath, onUpdate, onDelete, focu
 
   // Get semantic definition from authoritative definitions (type === 'semantics' / 'semantic', with fallback to 'definition')
   const semanticDefinition = useMemo(() => {
-    return property.authoritativeDefinitions?.find(d => isSemanticAuthDef(d))
-      || property.authoritativeDefinitions?.find(d => d.type === 'definition');
+    const definitions = asList(property.authoritativeDefinitions);
+    return definitions.find(d => isSemanticAuthDef(d)) || definitions.find(d => d?.type === 'definition');
   }, [property.authoritativeDefinitions]);
 
   const semanticDefinitionAbsoluteUrl = useMemo(
@@ -287,7 +288,7 @@ const PropertyDetailsPanel = ({ property, propertyPath, onUpdate, onDelete, focu
   // Get authoritative definitions excluding semantic definition (when semantics section visible)
   const filteredAuthoritativeDefinitions = useMemo(() => {
     if (!isSemanticsEnabled) return property.authoritativeDefinitions;
-    return property.authoritativeDefinitions?.filter(d => !isSemanticAuthDef(d) && d.type !== 'definition');
+    return asList(property.authoritativeDefinitions).filter(d => !isSemanticAuthDef(d) && d?.type !== 'definition');
   }, [property.authoritativeDefinitions, isSemanticsEnabled]);
 
   // Filled-field counts shown as badges on the collapsed section headers
@@ -296,8 +297,8 @@ const PropertyDetailsPanel = ({ property, propertyPath, onUpdate, onDelete, focu
     semantics: semanticDefinition ? 1 : 0,
     logicalTypeOptions: countFilled(Object.values(logicalTypeOptions)),
     constraints: countFilled([property.required, property.unique, property.primaryKey, property.partitioned, property.deprecated]),
-    enumValues: countFilled(property.enum || []),
-    synonyms: countFilled(property.synonyms || []),
+    enumValues: countFilled(asList(property.enum)),
+    synonyms: countFilled(asList(property.synonyms)),
     classificationSecurity: countFilled([property.classification, property.criticalDataElement, property.encryptedName, property.tags]),
     transformations: countFilled([property.transformDescription, property.transformLogic, property.transformSourceObjects]),
     dataQuality: property.quality?.length || 0,
@@ -595,7 +596,7 @@ const PropertyDetailsPanel = ({ property, propertyPath, onUpdate, onDelete, focu
                   <ValidatedTextarea
                     name="property-examples"
                     label={examplesOverride?.title || t('diagram.field.examples.label')}
-                    value={property.examples?.map(formatExample).join('\n') || ''}
+                    value={asList(property.examples).map(formatExample).join('\n')}
                     onChange={(e) => {
                       const value = e.target.value;
                       if (value === '') {

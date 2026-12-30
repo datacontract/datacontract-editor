@@ -23,6 +23,7 @@ import ExclamationCircleIcon from './icons/ExclamationCircleIcon.jsx';
 import ExternalLinkIcon from './icons/ExternalLinkIcon.jsx';
 import TeamIcon from './icons/TeamIcon.jsx';
 import StableIdField from './StableIdField.jsx';
+import { asObject, asText } from '../../utils/lenientValues.js';
 
 const TrashIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -114,7 +115,7 @@ const QualityEditor = ({ value, onChange, context = 'property', label, helpText,
   // once go in one call as an object: a second call in the same event would start from the stale rules.
   const updateRule = (index, fieldOrChanges, fieldValue) => {
     const changes = typeof fieldOrChanges === 'object' ? fieldOrChanges : { [fieldOrChanges]: fieldValue };
-    const updatedRule = { ...rules[index] };
+    const updatedRule = { ...asObject(rules[index]) };
     for (const [field, value] of Object.entries(changes)) {
       if (value === undefined || value === '') {
         delete updatedRule[field];
@@ -155,7 +156,7 @@ const QualityEditor = ({ value, onChange, context = 'property', label, helpText,
       {rules.map((rule, index) => (
         <QualityRuleCard
           key={index}
-          rule={rule}
+          rule={asObject(rule)}
           index={index}
           dimensionOptions={qualityDimensionOptions}
           onUpdate={updateRule}
@@ -338,10 +339,10 @@ const QualityRuleCard = ({ rule, index, dimensionOptions, onUpdate, onRemove, co
       >
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-indigo-600 uppercase">{preDefined ? t('quality.type.preDefined') : ruleType}</span>
+            <span className="text-xs font-medium text-indigo-600 uppercase">{preDefined ? t('quality.type.preDefined') : asText(ruleType)}</span>
             {(rule.dimension || check?.dimension) && (
               <span className="text-xs px-1.5 py-0.5 bg-gray-100 text-gray-700 rounded">
-                {rule.dimension || check.dimension}
+                {asText(rule.dimension || check.dimension)}
               </span>
             )}
             {problems.length > 0 && (

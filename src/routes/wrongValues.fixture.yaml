@@ -1,0 +1,126 @@
+# A contract that uses every property the forms show.
+apiVersion: v3.2.0
+kind: DataContract
+id: orders
+name: Orders
+version: 1.0.0
+status: active
+domain: sales
+tenant: acme
+dataProduct: shop
+contractCreatedTs: "2026-01-01T00:00:00Z"
+tags: [sales]
+description:
+  purpose: Reports
+  usage: Read only
+  limitations: None
+  authoritativeDefinitions:
+    - {id: a, url: https://example.com, type: implementation, description: Code}
+  customProperties:
+    - {id: c, property: level, value: high, description: Level}
+authoritativeDefinitions:
+  - {id: a, url: https://example.com, type: implementation, description: Code}
+context:
+  instructions: Use it
+  verifiedStatements:
+    - {question: How many?, sql: select 1, description: Count}
+servers:
+  - id: s
+    server: production
+    type: postgres
+    host: db.example.com
+    port: 5432
+    database: shop
+    schema: public
+    environment: prod
+    description: Main
+    roles:
+      - {role: reader, access: read, description: Reads, firstLevelApprovers: a, secondLevelApprovers: b}
+    customProperties:
+      - {property: level, value: high}
+schema:
+  - id: t
+    name: orders
+    physicalName: orders_v1
+    physicalType: table
+    logicalType: object
+    businessName: Orders
+    description: All orders
+    dataGranularityDescription: One per order
+    deprecated: false
+    tags: [core]
+    synonyms: [purchase]
+    context: {instructions: Join it}
+    authoritativeDefinitions:
+      - {url: https://example.com, type: implementation}
+    customProperties:
+      - {property: level, value: high}
+    relationships:
+      - {type: foreignKey, from: orders.id, to: customers.id}
+    quality:
+      - {id: q, name: rows, type: library, metric: rowCount, mustBe: 5, description: Rows, dimension: completeness, severity: error, tags: [x], unit: rows, arguments: {a: b}, schedule: "0 0 * * *", scheduler: cron, businessImpact: high}
+      - {type: sql, query: select 1, mustBeBetween: [1, 2]}
+    properties:
+      - id: p
+        name: address
+        physicalName: addr
+        physicalType: json
+        logicalType: object
+        businessName: Address
+        semanticType: dimension
+        description: Where
+        required: true
+        unique: false
+        primaryKey: true
+        primaryKeyPosition: 1
+        partitioned: false
+        partitionKeyPosition: 1
+        criticalDataElement: false
+        classification: internal
+        encryptedName: enc
+        transformSourceObjects: [raw]
+        transformLogic: x
+        transformDescription: y
+        deprecated: false
+        examples: [a]
+        tags: [pii]
+        synonyms: [location]
+        context: {instructions: Mask it}
+        enum: [{value: a, description: A}]
+        logicalTypeOptions: {minLength: 1, maxLength: 5, pattern: x, format: y}
+        relationships:
+          - {type: foreignKey, to: customers.id}
+        authoritativeDefinitions:
+          - {url: https://example.com, type: implementation}
+        customProperties:
+          - {property: level, value: high}
+        quality:
+          - {type: library, metric: nullValues, mustBe: 0}
+        properties:
+          - {name: zip, logicalType: string}
+      - name: labels
+        logicalType: array
+        items:
+          logicalType: object
+          properties:
+            - {name: label, logicalType: string, tags: [x], quality: [{type: text, description: ok}]}
+team:
+  id: team
+  name: Shop
+  description: The shop
+  tags: [x]
+  authoritativeDefinitions:
+    - {url: https://example.com, type: implementation}
+  customProperties:
+    - {property: level, value: high}
+  members:
+    - {id: m, username: a@example.com, name: A, role: Owner, description: Boss, dateIn: "2026-01-01", dateOut: "2026-02-01", replacedByUsername: b@example.com, tags: [x], customProperties: [{property: level, value: high}], authoritativeDefinitions: [{url: https://example.com, type: x}]}
+support:
+  - {id: s, channel: help, url: https://example.com, tool: slack, scope: issues, description: Help, invitationUrl: https://example.com, customProperties: [{property: level, value: high}]}
+roles:
+  - {id: r, role: reader, access: read, description: Reads, firstLevelApprovers: a, secondLevelApprovers: b, customProperties: [{property: level, value: high}]}
+slaProperties:
+  - {id: l, property: latency, value: 4, valueExt: 5, unit: d, element: orders.id, driver: analytics, description: Late, scheduler: cron, schedule: "0 0 * * *"}
+price: {id: p, priceAmount: 5, priceCurrency: EUR, priceUnit: GB}
+customProperties:
+  - {id: c, property: level, value: high, description: Level}

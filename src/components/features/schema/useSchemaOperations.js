@@ -4,6 +4,7 @@ import {useShallow} from "zustand/react/shallow";
 import {buildPropertyPath, buildPropertiesArrayPath} from '../../../utils/schemaPathBuilder.js';
 import {logicalTypeUpdates} from '../../../lib/logicalTypeUpdates.js';
 import {useCustomization} from '../../../hooks/useCustomization.js';
+import { asList } from '../../../utils/lenientValues.js';
 
 /**
  * Custom hook for schema CRUD operations
@@ -62,7 +63,7 @@ export function useSchemaOperations(schemaIndex) {
                 return;
             }
 
-            const currentProperties = schema[schemaIndex].properties || [];
+            const currentProperties = asList(schema[schemaIndex].properties);
             const newProperties = [...currentProperties, buildDefaultProperty()];
 
             setValue(`schema[${schemaIndex}].properties`, newProperties);
@@ -78,7 +79,7 @@ export function useSchemaOperations(schemaIndex) {
                 return;
             }
 
-            const currentProperties = getValue(`schema[${schemaIndex}].properties`) || [];
+            const currentProperties = asList(getValue(`schema[${schemaIndex}].properties`));
             const propIndex = propPath[propPath.length - 1];
 
             // Update the current property name
@@ -87,7 +88,7 @@ export function useSchemaOperations(schemaIndex) {
             }
 
             // Add the new property
-            const newProperties = [...(getValue(`schema[${schemaIndex}].properties`) || []), buildDefaultProperty()];
+            const newProperties = [...asList(getValue(`schema[${schemaIndex}].properties`)), buildDefaultProperty()];
             setValue(`schema[${schemaIndex}].properties`, newProperties);
 
             // Return the new property index for auto-edit
@@ -164,7 +165,7 @@ export function useSchemaOperations(schemaIndex) {
             const pathStr = buildPropertiesArrayPath(schemaIndex, propPath, isItems);
 
             // Get current properties array or initialize empty
-            const currentProperties = getValue(pathStr) || [];
+            const currentProperties = asList(getValue(pathStr));
             const newProperties = [...currentProperties, buildDefaultProperty()];
 
             setValue(pathStr, newProperties);

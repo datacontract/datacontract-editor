@@ -9,9 +9,11 @@ import QuestionMarkCircleIcon from '../ui/icons/QuestionMarkCircleIcon.jsx';
 import { useEditorStore } from '../../store.js';
 import { useCustomization, useIsPropertyHidden, useStandardPropertyOverride } from '../../hooks/useCustomization.js';
 import { CustomSections, UngroupedCustomProperties } from '../ui/CustomSection.jsx';
+import { asList, asObject, asText } from '../../utils/lenientValues.js';
 
-const RolesList = ({ roles = [], onUpdate, className = '', serverName = null }) => {
+const RolesList = ({ roles: givenRoles, onUpdate, className = '', serverName = null }) => {
   const { t } = useTranslation();
+  const roles = asList(givenRoles);
   const [lastAddedIndex, setLastAddedIndex] = useState(null);
   const roleInputRefs = useRef({});
 
@@ -19,7 +21,7 @@ const RolesList = ({ roles = [], onUpdate, className = '', serverName = null }) 
   const updateRole = (index, field, value) => {
     const updatedRoles = [...roles];
     updatedRoles[index] = {
-      ...updatedRoles[index],
+      ...asObject(updatedRoles[index]),
       [field]: value || undefined
     };
     onUpdate(updatedRoles);
@@ -36,7 +38,7 @@ const RolesList = ({ roles = [], onUpdate, className = '', serverName = null }) 
     // Find the highest number in existing "myroleN" or "servername.myroleN" patterns
     let maxNumber = 0;
     roles.forEach(roleItem => {
-      const match = roleItem.role?.match(pattern);
+      const match = asText(roleItem?.role).match(pattern);
       if (match) {
         const num = parseInt(match[1], 10);
         if (num > maxNumber) {
@@ -81,7 +83,7 @@ const RolesList = ({ roles = [], onUpdate, className = '', serverName = null }) 
           {roles.map((roleItem, index) => (
               <RoleItem
                 key={index}
-                roleItem={roleItem}
+                roleItem={asObject(roleItem)}
                 index={index}
                 updateRole={updateRole}
                 removeRole={removeRole}

@@ -10,6 +10,7 @@ import { useCustomization, useIsPropertyHidden, useStandardPropertyOverride, con
 import { CustomSections, UngroupedCustomProperties } from '../components/ui/CustomSection.jsx';
 import { StableIdAdvancedSection } from '../components/ui/StableIdField.jsx';
 import { useTranslation } from 'react-i18next';
+import { asList, asObject } from '../utils/lenientValues.js';
 
 // Support Item component with customization support
 const SupportItem = ({ item, index, onUpdate, onRemove, toolOptions, scopeOptions, siblingIds }) => {
@@ -297,7 +298,7 @@ const SupportItem = ({ item, index, onUpdate, onRemove, toolOptions, scopeOption
 
 const Support = () => {
   const { t } = useTranslation();
-	const support = useEditorStore(useShallow((state) => state.getValue('support'))) || [];
+	const support = asList(useEditorStore(useShallow((state) => state.getValue('support'))));
 	const setValue = useEditorStore(useShallow((state) => state.setValue));
 
   const toolOptions = [
@@ -330,7 +331,7 @@ const Support = () => {
   const updateSupportItem = (index, field, value) => {
     const updatedItems = [...support];
     updatedItems[index] = {
-      ...updatedItems[index],
+      ...asObject(updatedItems[index]),
       [field]: value || undefined
     };
     updateField(updatedItems);
@@ -369,13 +370,13 @@ const Support = () => {
                   {support.map((item, index) => (
                     <SupportItem
                       key={index}
-                      item={item}
+                      item={asObject(item)}
                       index={index}
                       onUpdate={updateSupportItem}
                       onRemove={removeSupportItem}
                       toolOptions={toolOptions}
                       scopeOptions={scopeOptions}
-                      siblingIds={support.filter((_, i) => i !== index).map((s) => s.id).filter(Boolean)}
+                      siblingIds={support.filter((_, i) => i !== index).map((s) => s?.id).filter(Boolean)}
                     />
                   ))}
                 </div>
