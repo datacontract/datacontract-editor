@@ -1,6 +1,7 @@
 import { Popover, PopoverButton, PopoverPanel } from '@headlessui/react';
 import { useActiveServerType } from '../../../hooks/useActiveServerType';
 import TypeSelectorPopover from './TypeSelectorPopover';
+import { asText } from '../../../utils/lenientValues.js';
 
 const ChevronDownIcon = ({ className }) => (
   <svg className={className} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -57,7 +58,7 @@ const TypeSelector = ({
           >
             {/* Display type value */}
             <span className="min-w-0 truncate">
-              <span data-measure="type">{displayType}</span>
+              <span data-measure="type">{asText(displayType)}</span>
             </span>
 
             {/* Dropdown indicator - only visible on hover or when open */}

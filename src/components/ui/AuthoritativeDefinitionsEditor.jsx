@@ -6,6 +6,7 @@ import ExternalLinkIcon from './icons/ExternalLinkIcon.jsx';
 import Tooltip from './Tooltip.jsx';
 import { toAbsoluteUrl, isExternalUrl } from '../../lib/urlUtils.js';
 import { StableIdAdvancedSection } from './StableIdField.jsx';
+import { asList, asObject, asText } from '../../utils/lenientValues.js';
 
 /**
  * AuthoritativeDefinitionsEditor component for editing authoritative definitions
@@ -14,7 +15,8 @@ import { StableIdAdvancedSection } from './StableIdField.jsx';
  * @param {Array} value - Array of authoritative definition objects
  * @param {Function} onChange - Callback when array changes
  */
-const AuthoritativeDefinitionsEditor = ({ value = [], onChange }) => {
+const AuthoritativeDefinitionsEditor = ({ value: givenValue, onChange }) => {
+  const value = asList(givenValue);
   const { t } = useTranslation();
   const handleAdd = () => {
     const updatedArray = [...value, { type: '', url: '', description: '' }];
@@ -28,7 +30,7 @@ const AuthoritativeDefinitionsEditor = ({ value = [], onChange }) => {
 
   const handleUpdate = (index, fieldName, fieldValue) => {
     const updatedArray = [...value];
-    updatedArray[index] = { ...updatedArray[index], [fieldName]: fieldValue };
+    updatedArray[index] = { ...asObject(updatedArray[index]), [fieldName]: fieldValue };
     onChange(updatedArray);
   };
 
@@ -50,7 +52,7 @@ const AuthoritativeDefinitionsEditor = ({ value = [], onChange }) => {
       {value.map((item, index) => (
         <AuthoritativeDefinitionCard
           key={index}
-          item={item}
+          item={asObject(item)}
           index={index}
           siblingIds={value.filter((_, i) => i !== index).map((d) => d?.id).filter(Boolean)}
           onUpdate={handleUpdate}
@@ -70,7 +72,7 @@ const AuthoritativeDefinitionCard = ({ item, index, siblingIds, onUpdate, onRemo
   // Generate a summary of the definition
   const getSummary = () => {
     if (!item.type && !item.url) return t('authDef.new');
-    return item.type || '';
+    return asText(item.type);
   };
 
   // Get absolute URL

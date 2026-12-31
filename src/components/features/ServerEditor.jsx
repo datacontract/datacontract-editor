@@ -22,6 +22,7 @@ import SchemaDrivenServerFields from './SchemaDrivenServerFields.jsx';
 import { parsePortInput } from '../../lib/serverTypeFields.js';
 import { getSchemaEnumValues } from '../../lib/schemaEnumExtractor.js';
 import { useDocumentSupportsSchemaVersion } from '../../hooks/useSchemaCapability.js';
+import { asList, asText } from '../../utils/lenientValues.js';
 
 
 const typeOptions = [
@@ -69,7 +70,7 @@ const SCHEMA_ONLY_SERVER_FIELDS = ['encoding', 'workgroup'];
 
 const ServerEditor = ({ serverIndex }) => {
 	const { t } = useTranslation();
-	const servers = useEditorStore(useShallow((state) => state.getValue('servers'))) || {};
+	const servers = asList(useEditorStore(useShallow((state) => state.getValue('servers'))));
 	const setValue = useEditorStore(useShallow((state) => state.setValue))
 	const yamlParts = useEditorStore((state) => state.yamlParts);
 	const schemaData = useEditorStore((state) => state.schemaData);
@@ -306,7 +307,7 @@ const ServerEditor = ({ serverIndex }) => {
         <div className="space-y-4">
           <div className="relative">
             <h3 className="text-base font-semibold leading-6 text-gray-900">
-              {servers[serverIndex].server || t('server.fallbackName', { number: serverIndex + 1 })}
+              {asText(servers[serverIndex].server) || t('server.fallbackName', { number: serverIndex + 1 })}
             </h3>
             <p className="mt-1 text-xs leading-4 text-gray-500 mb-4">{t('server.description')}</p>
             <button
@@ -2007,7 +2008,7 @@ const ServerEditor = ({ serverIndex }) => {
                   <RolesList
                     roles={servers[serverIndex].roles || []}
                     onUpdate={(roles) => updateServer('roles', roles.length > 0 ? roles : undefined)}
-                    serverName={servers[serverIndex].server}
+                    serverName={asText(servers[serverIndex].server)}
                   />
                 </div>
 

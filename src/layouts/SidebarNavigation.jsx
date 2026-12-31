@@ -7,6 +7,7 @@ import {useCallback, useMemo} from "react";
 import { useDocumentSupportsSchemaVersion, useSchemaDefinesProperty } from '../hooks/useSchemaCapability.js';
 import { useHiddenProperties } from '../hooks/useCustomization.js';
 import { filterNavigationItems } from './navigationUtils.js';
+import { asList, asText } from '../utils/lenientValues.js';
 
 // Static navigation items - defined outside component to avoid recreation
 const navigationItems = [
@@ -283,9 +284,9 @@ const SidebarNavigation = ({ isMobile = false }) => {
                                         isActive={isPathActive(item.path)}
                                         onClick={(e) => handleNavigationClick(e, item)}
                                     />
-                                    {schemas?.length > 0 && (
+                                    {asList(schemas).length > 0 && (
                                         <ol className="mt-1 space-y-0.5">
-                                            {schemas.filter(Boolean).map((schema, index) => (
+                                            {asList(schemas).filter(Boolean).map((schema, index) => (
                                                 <li key={index}>
                                                     <Link
                                                         to={`/schemas/${index}`}
@@ -298,7 +299,7 @@ const SidebarNavigation = ({ isMobile = false }) => {
                                                         <div className="w-3 h-3 mr-1.5 shrink-0">
                                                             <SchemaIcon />
                                                         </div>
-                                                        {schema.name || schema.businessName || 'Untitled Schema'}
+                                                        {asText(schema.name || schema.businessName) || 'Untitled Schema'}
                                                     </Link>
                                                 </li>
                                             ))}
@@ -314,9 +315,9 @@ const SidebarNavigation = ({ isMobile = false }) => {
                                         isActive={isPathActive(item.path)}
                                         onClick={(e) => handleNavigationClick(e, item)}
                                     />
-                                    {servers?.length > 0 && (
+                                    {asList(servers).length > 0 && (
                                         <ol className="mt-1 space-y-0.5">
-                                            {servers.filter(Boolean).map((server, index) => (
+                                            {asList(servers).filter(Boolean).map((server, index) => (
                                                 <li key={index}>
                                                     <Link
                                                         to={`/servers/${index}`}
@@ -327,7 +328,7 @@ const SidebarNavigation = ({ isMobile = false }) => {
                                                         className={`${SUB_LINK_BASE} gap-1.5 text-xs ${isPathActive(`/servers/${index}`) ? ACTIVE_CLASSES : INACTIVE_CLASSES}`}
                                                     >
                                                         <span className="shrink-0">{getServerTypeIcon(server?.type)}</span>
-                                                        <span className="flex-1 truncate">{server?.server || `Server ${index + 1}`}</span>
+                                                        <span className="flex-1 truncate">{asText(server?.server) || `Server ${index + 1}`}</span>
                                                     </Link>
                                                 </li>
                                             ))}

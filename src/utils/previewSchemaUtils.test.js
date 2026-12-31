@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatEnumValues, formatRelationship, formatSynonyms, resolveChildProperties, resolvePropertyTypeInfo, resolveQualityCheckRows, resolveTypeDetailRows } from './previewSchemaUtils.js';
+import { formatEnumValues, formatExample, formatRelationship, formatSynonyms, resolveChildProperties, resolvePropertyTypeInfo, resolveQualityCheckRows, resolveTypeDetailRows } from './previewSchemaUtils.js';
 
 describe('previewSchemaUtils - resolveChildProperties', () => {
   it('returns child properties for an object property with properties array', () => {
@@ -276,5 +276,23 @@ describe('previewSchemaUtils - formatEnumValues, formatSynonyms, formatRelations
       .toEqual({ type: 'foreignKey', from: undefined, to: 'customers.id' });
     expect(formatRelationship({ from: ['a.x', 'a.y'], to: ['b.x', 'b.y'] }))
       .toEqual({ type: undefined, from: 'a.x, a.y', to: 'b.x, b.y' });
+  });
+});
+
+describe('previewSchemaUtils - formatExample', () => {
+  it('keeps a plain value as text', () => {
+    expect(formatExample('ORD-1001')).toBe('ORD-1001');
+    expect(formatExample(42)).toBe('42');
+    expect(formatExample(false)).toBe('false');
+  });
+
+  it('writes an object or an array as JSON, as ODCS allows any JSON value as an example', () => {
+    expect(formatExample({ homepage: 'https://example.com' })).toBe('{"homepage":"https://example.com"}');
+    expect(formatExample(['a', 1])).toBe('["a",1]');
+  });
+
+  it('returns an empty text for null and undefined', () => {
+    expect(formatExample(null)).toBe('');
+    expect(formatExample(undefined)).toBe('');
   });
 });

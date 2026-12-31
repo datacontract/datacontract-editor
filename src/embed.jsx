@@ -13,6 +13,7 @@ import { LocalFileStorageBackend } from './services/LocalFileStorageBackend.js'
 import {getValueWithPath, setOverrideStore, setValueWithPath, removeValueWithPath, extractParseErrorMessage, extractParseErrorPos} from './store.js'
 import { createAuthoritativeDefinitionsSlice } from './lib/authoritativeDefinitionsSlice.js';
 import { createAutoValuesSlice } from './lib/autoValuesSlice.js';
+import { createHostProblemsSlice } from './lib/hostProblemsSlice.js';
 import { viewSwitch } from './lib/viewSwitch.js';
 import { keepReferenceTargets } from './lib/keepReferenceTargets.js';
 import { createBrowsePanelSlice } from './components/browse/browsePanelSlice.js';
@@ -98,7 +99,7 @@ const DEFAULT_CONFIG = {
   filePath: null,
 
   // Callbacks
-  onSave: null,        // (yaml, { markers, yamlParseError }) => void | false
+  onSave: null,        // (yaml, { markers, yamlParseError }) => void | false, or a promise of it
   onCancel: null,      // () => void - only for EMBEDDED mode
   onDelete: null,      // () => void - only for EMBEDDED mode
   showDelete: true,    // boolean - show Delete button in EMBEDDED mode (default: true)
@@ -140,6 +141,11 @@ const DEFAULT_CONFIG = {
   // The editor POSTs { yaml } to url and expects
   // { properties: { <property>: { values: [...], detail?, warning? } } }. See CUSTOMIZATION.md.
   autoValues: null,
+
+  // Problems of the document that only the host can find: { url }. The editor POSTs { yaml } to url
+  // whenever editing pauses and expects { problems: [{ message, line }] }, lines counted from 1.
+  // They are listed and marked like the problems the editor finds itself.
+  problems: null,
 
   managedTags: [], // [{tag: 'tag1', href: 'https://...'}, ...]
   allowUnmanagedTags: true,
@@ -299,9 +305,10 @@ function createConfiguredStore(config) {
 				// Use custom onSave callback if provided
 				if (config.onSave) {
 					const { markers, yamlParseError } = get();
-					const result = config.onSave(yaml, { markers, yamlParseError });
+					const result = await config.onSave(yaml, { markers, yamlParseError });
 					if (result !== false) {
-						set({ isDirty: false, baselineYaml: yaml });
+						// Editing may have gone on while the host was saving.
+						set({ isDirty: get().yaml !== yaml, baselineYaml: yaml });
 					}
 					return;
 				}
@@ -378,6 +385,7 @@ function createConfiguredStore(config) {
 				dataProducts: config.dataProducts,
 				assets: config.assets,
 				autoValues: config.autoValues,
+				problems: config.problems,
         managedTags: config.managedTags,
         allowUnmanagedTags: config.allowUnmanagedTags,
 				dataProductsUsingContract: config.dataProductsUsingContract,
@@ -392,6 +400,7 @@ function createConfiguredStore(config) {
 			},
 			...authoritativeDefinitionsSlice,
 			...createAutoValuesSlice(set, get),
+			...createHostProblemsSlice(set, get),
 			...createBrowsePanelSlice(set),
 			...createDiagramHistorySlice(set, get),
 			...actions,
@@ -412,7 +421,7 @@ function createConfiguredStore(config) {
       persist(storeConfig, {
         name: 'editor-store',
         storage: storageConfig,
-        partialize: ({ authoritativeDefinitions, isTestRunning, ...rest }) => rest, // eslint-disable-line no-unused-vars
+        partialize: ({ authoritativeDefinitions, hostProblems, isTestRunning, ...rest }) => rest, // eslint-disable-line no-unused-vars
         // Deep-merge editorConfig on rehydrate (mirrors src/store.js). The default
         // shallow merge lets a stale persisted editorConfig replace the one just
         // built from init() config — which hides the AI assistant when it was

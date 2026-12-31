@@ -18,24 +18,12 @@ import {useInsertFlash} from '../../browse/useInsertFlash.js';
 import {propertyLinkIdentity, propertyMatchesLink} from '../../browse/useContractLinks.js';
 import {useBrowseDropIndicator} from '../../browse/browseDropContext.js';
 import {buildPropertyPath} from '../../../utils/schemaPathBuilder.js';
+import {formatExample} from '../../../utils/previewSchemaUtils.js';
+import { asList, asText } from '../../../utils/lenientValues.js';
 
 // Examples column shows at most this many chips; the rest collapse into a "+n" with the
 // full list in the tooltip, so a property with many examples doesn't truncate mid-value.
 const MAX_EXAMPLE_CHIPS = 2;
-
-// ODCS allows any JSON value as an example; objects and arrays would otherwise render
-// as "[object Object]".
-const formatExample = (value) => {
-	if (value === null || value === undefined) return '';
-	if (typeof value === 'object') {
-		try {
-			return JSON.stringify(value);
-		} catch {
-			return String(value);
-		}
-	}
-	return String(value);
-};
 
 /**
  * Recursive component to render a property and its sub-properties
@@ -94,7 +82,7 @@ const PropertyRow = ({
 	// Get definition data using hook
 	const { getDefinition } = useDefinition();
 	const [definition, setDefinition] = useState(null);
-	const definitionUrl = (property.authoritativeDefinitions?.find(d => isSemanticAuthDef(d)) || property.authoritativeDefinitions?.find(d => d.type === 'definition'))?.url;
+	const definitionUrl = (asList(property.authoritativeDefinitions).find(d => isSemanticAuthDef(d)) || asList(property.authoritativeDefinitions).find(d => d?.type === 'definition'))?.url;
 	const absoluteDefinitionUrl = definitionUrl ? toAbsoluteUrl(definitionUrl) : null;
 
 	// Fetch definition data when URL changes
@@ -277,9 +265,9 @@ const PropertyRow = ({
 										onSelectProperty(currentPath, property);
 										setEditingPropertyName(true);
 									}}
-									title={property.name || (inheritedName ? `Inherited: ${inheritedName}` : 'Click to edit')}
+									title={asText(property.name) || (inheritedName ? `Inherited: ${inheritedName}` : 'Click to edit')}
 								>
-									<span data-measure="name">{displayName}</span>
+									<span data-measure="name">{asText(displayName)}</span>
 								</span>
 							);
 						})()}
@@ -314,8 +302,8 @@ const PropertyRow = ({
 						    definition's description in blue when the property has none of its own,
 						    mirroring the type-from-definition affordance just above. */}
 						{property.description ? (
-							<span className="text-xs text-gray-400 truncate flex-1 min-w-0" title={property.description}>
-                                {property.description}
+							<span className="text-xs text-gray-400 truncate flex-1 min-w-0" title={asText(property.description)}>
+                                {asText(property.description)}
                             </span>
 						) : definition?.description ? (
 							<span className="text-xs text-blue-400 truncate flex-1 min-w-0" title={`Inherited: ${definition.description}`}>
@@ -334,7 +322,7 @@ const PropertyRow = ({
 						    prefix lives only in the tooltip; no border keeps them quieter than the name. */}
 						{(() => {
 							const hasOwnExamples = property.examples && property.examples.length > 0;
-							const examples = hasOwnExamples ? property.examples : definition?.examples;
+							const examples = hasOwnExamples ? asList(property.examples) : definition?.examples;
 							if (!examples || examples.length === 0) {
 								return <span className="hidden @3xl:block basis-36 @5xl:basis-52 shrink-0"/>;
 							}
@@ -444,7 +432,7 @@ const PropertyRow = ({
 			{isExpanded && isArray && hasItems && (
 				<ItemsRow
 					items={property.items}
-					parentPropertyName={property.name}
+					parentPropertyName={asText(property.name)}
 					schemaIdx={schemaIdx}
 					depth={depth + 1}
 					propPath={currentPath}

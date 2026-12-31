@@ -9,12 +9,14 @@ import CustomPropertiesEditor from '../components/ui/CustomPropertiesEditor.jsx'
 import AuthoritativeDefinitionsEditor from '../components/ui/AuthoritativeDefinitionsEditor.jsx';
 import { useSchemaProperty } from '../hooks/useSchemaCapability.js';
 import { StableIdAdvancedSection } from '../components/ui/StableIdField.jsx';
+import { asList, asObject } from '../utils/lenientValues.js';
 
 const ServiceLevelAgreement = () => {
 	const { t } = useTranslation();
-	const slaProperties = useEditorStore(useShallow((state) => state.getValue('slaProperties'))) || [];
+	const givenSlaProperties = useEditorStore(useShallow((state) => state.getValue('slaProperties')));
 	const setValue = useEditorStore(useShallow((state) => state.setValue));
-	const schema = useEditorStore(useShallow((state) => state.getValue('schema'))) || [];
+	const schema = useEditorStore(useShallow((state) => state.getValue('schema')));
+	const slaProperties = asList(givenSlaProperties);
 
 	// ODCS 3.2.0 capabilities on SLA properties
 	const hasSlaCustomProperties = useSchemaProperty('customProperties', 'ServiceLevelAgreementProperty');
@@ -24,7 +26,7 @@ const ServiceLevelAgreement = () => {
   const schemaPropertySuggestions = useMemo(() => {
     const suggestions = [];
 
-    schema.forEach((schemaItem) => {
+    asList(schema).forEach((schemaItem) => {
       if (!schemaItem?.name) return;
 
       // Add property-level suggestions (schema.property format)
@@ -83,7 +85,7 @@ const ServiceLevelAgreement = () => {
     }
 
     updatedSLAs[index] = {
-      ...updatedSLAs[index],
+      ...asObject(updatedSLAs[index]),
       [field]: processedValue
     };
     updateField(updatedSLAs);

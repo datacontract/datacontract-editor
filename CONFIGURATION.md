@@ -175,7 +175,7 @@ init({
   filePath: null,                    // Path of the edited file, shown in the header (CLI mode)
 
   // Callbacks (EMBEDDED mode)
-  onSave: (yaml, { markers, yamlParseError }) => {},  // return false to prevent clearing dirty state
+  onSave: (yaml, { markers, yamlParseError }) => {},  // return false, or a promise of it, if the document was not saved: the changes stay unsaved
   onCancel: () => {},
   onDelete: () => {},
   showDelete: true,
@@ -236,6 +236,14 @@ init({
 
   autoValues: {                      // Derived values for custom properties with `auto: true`
     url: '/api/auto-values'          // POST { yaml } -> { properties: { <property>: { values, detail?, warning? } } }
+  },
+
+  problems: {                        // Problems of the document that only the host can find
+    url: '/api/problems'             // POST { yaml } -> { problems: [{ message, line }] }, lines counted from 1
+                                     // Optional per problem: blocksSaving (default true), false shows it as a warning.
+                                     // foundByEditor: the editor's schema validation reports it too. It is not listed
+                                     // twice, only shown as blocking. Needs path (JSON pointer) and, for a missing or
+                                     // unknown property, property.
   },
 
   // Advanced

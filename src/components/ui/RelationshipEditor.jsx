@@ -8,6 +8,7 @@ import LinkIcon from './icons/LinkIcon.jsx';
 import ChevronRightIcon from './icons/ChevronRightIcon.jsx';
 import { parseYaml } from '../../utils/yaml.js';
 import { isExternalReference, isFullyQualifiedReference, resolveReference } from '../../lib/relationshipReferences.js';
+import { asList, asObject, asText } from '../../utils/lenientValues.js';
 
 /**
  * RelationshipEditor component for editing relationships between schemas/properties
@@ -75,9 +76,10 @@ export const useSchemaPropertySuggestions = () => {
   }, [schemas]);
 };
 
-const RelationshipEditor = ({ value = [], onChange, relationshipTypeOptions = ['foreignKey'], showFrom = false, focusTo = null, focusNonce = null }) => {
+const RelationshipEditor = ({ value: givenValue, onChange, relationshipTypeOptions = ['foreignKey'], showFrom = false, focusTo = null, focusNonce = null }) => {
   const { t } = useTranslation();
   const schemaPropertySuggestions = useSchemaPropertySuggestions();
+  const value = asList(givenValue);
 
   const handleAdd = () => {
     const newRelationship = { type: 'foreignKey', to: '' };
@@ -96,9 +98,9 @@ const RelationshipEditor = ({ value = [], onChange, relationshipTypeOptions = ['
     const updatedArray = [...value];
     // Support updating multiple fields at once if fieldName is an object
     if (typeof fieldName === 'object') {
-      updatedArray[index] = { ...updatedArray[index], ...fieldName };
+      updatedArray[index] = { ...asObject(updatedArray[index]), ...fieldName };
     } else {
-      updatedArray[index] = { ...updatedArray[index], [fieldName]: fieldValue };
+      updatedArray[index] = { ...asObject(updatedArray[index]), [fieldName]: fieldValue };
     }
     onChange(updatedArray);
   };
@@ -121,7 +123,7 @@ const RelationshipEditor = ({ value = [], onChange, relationshipTypeOptions = ['
       {value.map((item, index) => (
         <RelationshipCard
           key={index}
-          item={item}
+          item={asObject(item)}
           index={index}
           relationshipTypeOptions={relationshipTypeOptions}
           schemaPropertySuggestions={schemaPropertySuggestions}
@@ -130,7 +132,7 @@ const RelationshipEditor = ({ value = [], onChange, relationshipTypeOptions = ['
           onUpdate={handleUpdate}
           onRemove={handleRemove}
           siblingIds={value.filter((_, i) => i !== index).map((r) => r?.id).filter(Boolean)}
-          isFocusMatch={relationshipMatchesTo(item, focusTo)}
+          isFocusMatch={relationshipMatchesTo(asObject(item), focusTo)}
           focusNonce={focusNonce}
         />
       ))}
@@ -164,7 +166,9 @@ export const RelationshipCard = ({ item, index, relationshipTypeOptions, schemaP
   // Check if a path is valid: a schema.property suggestion, or a fully qualified
   // reference that resolves to a property (references into other contracts can't be checked)
   const isValidPath = (path) => {
-    if (!path || path.trim() === '') return true; // Empty is valid (not yet filled)
+    if (!path) return true; // Empty is valid (not yet filled)
+    if (typeof path !== 'string') return false;
+    if (path.trim() === '') return true;
     if (validPaths.includes(path)) return true;
     if (!isFullyQualifiedReference(path)) return false;
     if (isExternalReference(path)) return true;
@@ -248,7 +252,7 @@ export const RelationshipCard = ({ item, index, relationshipTypeOptions, schemaP
     if (toArr.length > 1) {
       return `[${toArr.join(', ')}]`;
     }
-    return toArr[0];
+    return asText(toArr[0]);
   };
 
   const fromArray = getFromArray();
@@ -267,7 +271,7 @@ export const RelationshipCard = ({ item, index, relationshipTypeOptions, schemaP
             <LinkIcon className="size-3 text-indigo-600 shrink-0" />
             <span className="text-xs font-medium text-gray-900">{t('relationship.title')}</span>
             {item.type && (
-              <span className="text-xs px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded">{item.type}</span>
+              <span className="text-xs px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded">{asText(item.type)}</span>
             )}
             {isComposite && (
               <span className="text-xs px-1.5 py-0.5 bg-indigo-100 text-indigo-600 rounded">{t('relationship.composite')}</span>

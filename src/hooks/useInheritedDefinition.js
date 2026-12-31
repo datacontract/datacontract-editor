@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useDefinition } from './useDefinition.js';
 import { isSemanticAuthDef } from '../utils/authDefTypes.js';
 import { toAbsoluteUrl } from '../lib/urlUtils.js';
+import { asList } from '../utils/lenientValues.js';
 
 /**
  * Resolve the semantic (or fallback `definition`) entry from an
@@ -27,8 +28,8 @@ export function useInheritedDefinition(authoritativeDefinitions) {
 
   const semanticDefinition = useMemo(() => {
     return (
-      authoritativeDefinitions?.find((d) => isSemanticAuthDef(d)) ||
-      authoritativeDefinitions?.find((d) => d.type === 'definition')
+      asList(authoritativeDefinitions).find((d) => isSemanticAuthDef(d)) ||
+      asList(authoritativeDefinitions).find((d) => d?.type === 'definition')
     );
   }, [authoritativeDefinitions]);
 

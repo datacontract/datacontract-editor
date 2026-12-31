@@ -668,7 +668,9 @@
       "title": "Aucun problème trouvé",
       "subtitle": "Votre YAML est valide, sans erreur ni avertissement."
     },
+    "blocking": "Empêche l’enregistrement ({{count}})",
     "problems": "Problèmes ({{count}})",
+    "other": "Autres problèmes ({{count}})",
     "lineColumn": "Ligne {{line}}, colonne {{column}}",
     "apiVersion": {
       "document": "Document {{version}}",

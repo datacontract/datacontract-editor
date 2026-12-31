@@ -7,7 +7,6 @@ import { readFileSync } from 'fs'
 
 const require = createRequire(import.meta.url)
 const pkg = require('./package.json')
-const monacoVersion = pkg.dependencies['@monaco-editor/react'].replace(/[^\d.]/g, '')
 
 // Publishes the editor version as datacontract-editor-version.json, so the daily
 // deployment check can see which version editor.datacontract.com runs
@@ -64,10 +63,11 @@ export default defineConfig(({ mode }) => ({
   },
   worker: {
     format: 'es',
-    // Output workers with version-based names for stable caching
+    // Content hashes, so an embedding page can cache workers for good: a new
+    // monaco-editor or monaco-yaml release changes the hash, not just the content
     rollupOptions: {
       output: {
-        entryFileNames: `assets/[name]-${monacoVersion}.js`
+        entryFileNames: 'assets/[name]-[hash].js'
       }
     }
   },
@@ -97,16 +97,10 @@ export default defineConfig(({ mode }) => ({
             return 'monaco';
           }
         },
-        // Use version-based names for Monaco chunk, hash for others
-        chunkFileNames: (chunkInfo) => {
-          if (chunkInfo.name === 'monaco') {
-            return `monaco-${monacoVersion}.js`;
-          }
-          if (chunkInfo.name.includes('worker')) {
-            return `assets/[name]-${monacoVersion}.js`;
-          }
-          return '[name]-[hash].js';
-        }
+        // Every chunk other than the entry gets a content hash and lives in assets/,
+        // so embedding pages can cache that folder as immutable. The entry and the
+        // stylesheet keep fixed names because pages import them by name.
+        chunkFileNames: 'assets/[name]-[hash].js'
       }
     },
     // Increase chunk size warnings threshold for Monaco

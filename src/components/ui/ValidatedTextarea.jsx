@@ -4,6 +4,7 @@ import Tooltip from './Tooltip.jsx';
 import OverrideInheritedButton from './OverrideInheritedButton.jsx';
 import QuestionMarkCircleIcon from "./icons/QuestionMarkCircleIcon.jsx";
 import useBufferedField from '../../hooks/useBufferedField.js';
+import { asText } from '../../utils/lenientValues.js';
 
 /**
  * A self-validating textarea component that shows errors for required, minLength, maxLength
@@ -53,7 +54,7 @@ const ValidatedTextarea = ({
     textareaRef.current?.focus();
   };
 
-  const strValue = displayValue || '';
+  const strValue = asText(displayValue);
   const trimmed = strValue.trim();
 
   const errorMessages = [];

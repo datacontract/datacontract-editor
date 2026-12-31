@@ -668,7 +668,9 @@
       "title": "No issues found",
       "subtitle": "Your YAML is valid with no errors or warnings."
     },
+    "blocking": "Blocks saving ({{count}})",
     "problems": "Problems ({{count}})",
+    "other": "Other problems ({{count}})",
     "lineColumn": "Line {{line}}, Column {{column}}",
     "apiVersion": {
       "document": "Document {{version}}",

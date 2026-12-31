@@ -116,6 +116,40 @@ describe('createAuthoritativeDefinitionsSlice', () => {
     expect(global.fetch).toHaveBeenCalledTimes(2);
   });
 
+  it('resolves links added together after the load with one request', async () => {
+    const urlOf = (id) => `https://app.example.com/org/definitions/${id}`;
+    global.fetch = vi.fn().mockImplementation((_, { body }) => {
+      const known = JSON.parse(body).urls.filter((url) => url !== urlOf('unknown'));
+      return Promise.resolve({ ok: true, json: () => Promise.resolve(Object.fromEntries(known.map((url) => [url, { name: url }]))) });
+    });
+    const { get } = makeStore({ semantics: { batchResolveUrl: 'https://api/batch' } }, { authoritativeDefinitions: [] });
+    await get().collectAndFetchAuthoritativeDefinitions();
+
+    const ids = ['a', 'b', 'c', 'a', 'unknown'];
+    const results = await Promise.all(ids.map((id) => get().resolveAuthoritativeDefinition(`/org/definitions/${id}`)));
+
+    expect(results).toEqual([{ name: urlOf('a') }, { name: urlOf('b') }, { name: urlOf('c') }, { name: urlOf('a') }, null]);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body).urls).toEqual(['a', 'b', 'c', 'unknown'].map(urlOf));
+
+    // The miss is cached too
+    expect(await get().resolveAuthoritativeDefinition('/org/definitions/unknown')).toBeNull();
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks again for late links after their request failed', async () => {
+    const xUrl = 'https://app.example.com/org/definitions/x';
+    global.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 500, statusText: 'err' })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ [xUrl]: { name: 'X' } }) });
+    const { get } = makeStore({ semantics: { batchResolveUrl: 'https://api/batch' } }, { authoritativeDefinitions: [] });
+    await get().collectAndFetchAuthoritativeDefinitions();
+
+    await expect(get().resolveAuthoritativeDefinition('/org/definitions/x')).rejects.toThrow('500');
+    expect(await get().resolveAuthoritativeDefinition('/org/definitions/x')).toEqual({ name: 'X' });
+  });
+
   it('resolves an external URL / IRI via the batch endpoint in batch mode', async () => {
     const iri = 'http://www.example-ns.com/ns/main/orderId';
     global.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ [iri]: { name: 'Order ID' } }) });
