@@ -78,6 +78,15 @@ jobs:
         with:
           username: datacontract
 
+      # The base images come from Docker Hardened Images.
+      - name: Log in to Docker Hardened Images (dhi.io)
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        env:
+          DOCKERHUB_OIDC_CONNECTIONID: ${{ secrets.DOCKERHUB_OIDC_CONNECTIONID }}
+        with:
+          registry: dhi.io
+          username: datacontract
+
       - name: Extract version from tag
         id: version
         run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
