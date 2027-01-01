@@ -83,7 +83,7 @@ dataContract:
         pattern: "regex"              # Add regex validation
         patternMessage: "Error message" # Custom validation message
         default: "value"              # Set default value
-        hidden: true                  # Hide from the editor
+        hidden: true                  # Hide from the editor (and its navigation entry for mapped root properties)
         minLength: 1                  # Minimum length (for text fields)
         maxLength: 255                # Maximum length (for text fields)
 ```
@@ -96,6 +96,8 @@ The `pattern` field accepts regular expressions for input validation. Be aware t
 
 #### root
 - `id`, `name`, `version`, `status`, `domain`, `tenant`, `tags`
+- Sidebar entries (`hidden` only): `description`, `schema`, `servers`, `team`, `support`,
+  `roles`, `price`, `slaProperties`, `context`, `customProperties`
 
 #### description
 - `purpose`, `usage`, `limitations`, `authoritativeDefinitions`
@@ -123,6 +125,19 @@ The `pattern` field accepts regular expressions for input validation. Be aware t
 
 #### support
 - `channel`, `url`, `description`, `tool`, `scope`, `invitationUrl`
+
+For root-level properties that have a corresponding sidebar entry, `hidden: true` also hides that
+entry and its child links. This does not remove data from YAML or prevent direct access to the page.
+Fundamentals remains visible because it contains several root properties. For example, hiding the
+`price` property hides the Pricing navigation entry:
+
+```yaml
+dataContract:
+  root:
+    standardProperties:
+      - property: "price"
+        hidden: true
+```
 
 > **Note:** override support is wired per field. `hidden` works for every property listed above. The other keys (`title`, `description`, `placeholder`, `required`, `enum`, `pattern`, `minLength`, `maxLength`) are honored only where the field supports them — for example `enum` applies to `schema.properties.classification`, `servers.type`, `servers.environment`, and `support.tool`/`scope`. Text fields honor `title`, `description`, `required`, `placeholder`, `minLength` and `maxLength`; this includes `team.description`, `schema.dataGranularityDescription`, and in `schema.properties` the fields `description`, `examples`, `transformSourceObjects`, `transformLogic` and `transformDescription` (for these, `description` renders as help text **below** the field, elsewhere it is the tooltip next to the label). The type selectors `schema.properties.logicalType` and `schema.properties.physicalType` honor `title`, `description`, `placeholder` and `required`. Boolean fields typically honor just `hidden` (and sometimes `title`). Where an override is not set, the built-in i18n label/help for the requested language is used.
 >

@@ -217,7 +217,7 @@ const Header = () => {
 			'team': '/team',
 			'roles': '/roles',
 			'servers': '/servers',
-			'pricing': '/pricing',
+			'price': '/pricing',
 			'slaProperties': '/sla',
 			'customProperties': '/custom-properties'
 		};
@@ -398,7 +398,7 @@ const Header = () => {
 					scrollToLine = findYamlSectionLine('servers');
 				}
 			} else if (path.includes('/pricing')) {
-				scrollToLine = findYamlSectionLine('pricing');
+				scrollToLine = findYamlSectionLine('price');
 			} else if (path.includes('/sla')) {
 				scrollToLine = findYamlSectionLine('slaProperties');
 			} else if (path.includes('/custom-properties')) {
