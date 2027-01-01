@@ -16,15 +16,19 @@ test('the schema of the editor marks a wrong value', async ({ page }) => {
   await expect(page.locator('.squiggly-error, .squiggly-warning').first()).toBeVisible();
 });
 
-test('a schema comment in the contract does not call its address', async ({ page }) => {
-  const requests = [];
-  await page.route('https://schema.example.com/**', (route) => {
-    requests.push(route.request().url());
-    return route.fulfill({ json: {} });
-  });
-  await open(page, '# yaml-language-server: $schema=https://schema.example.com/schema.json\n');
+for (const address of ['https://schema.example.com/schema.json', './schema.json']) {
+  test(`a schema comment with ${address} is not loaded, the schema of the editor still applies`, async ({ page }) => {
+    const requests = [];
+    page.on('request', (request) => {
+      if (/schema\.json/.test(request.url())) requests.push(request.url());
+    });
+    await open(page, `# yaml-language-server: $schema=${address}\n`);
 
-  await expect(page.locator('.view-line').first()).toContainText('schema.example.com');
-  await page.waitForTimeout(2000);
-  expect(requests).toEqual([]);
-});
+    await expect(page.locator('.view-line').first()).toContainText('schema.json');
+    await expect(page.locator('.squiggly-error, .squiggly-warning').first()).toBeVisible();
+    await page.getByRole('button', { name: /^Validation/ }).first().click();
+    await expect(page.getByText('Valid values: "DataContract"').first()).toBeVisible();
+    await expect(page.getByText('Unable to load schema')).toHaveCount(0);
+    expect(requests).toEqual([]);
+  });
+}

@@ -1,9 +1,10 @@
-import { useRef, useState, useEffect, useImperativeHandle, forwardRef } from 'react';
+import { useRef, useState, useEffect, useImperativeHandle, forwardRef, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import Editor, { DiffEditor } from '@monaco-editor/react';
 import { configureMonacoYaml } from 'monaco-yaml';
 import { useEditorStore } from '../../../store.js';
+import { schemaCommentUrl } from '../../../utils/schemaComment.js';
 import { loadSchema, mergeSchema } from '../../../services/schemaRegistry.js';
 import { registerSchemaCompletionProvider } from '../../../services/schemaCompletionProvider.js';
 import { toHostMarkers } from '../../../lib/hostProblemsSlice.js';
@@ -47,6 +48,7 @@ const YamlEditor = forwardRef(({ schemaUrl }, ref) => {
         return () => clearTimeout(timer);
     }, [yaml, currentView]);
     const editorYaml = currentView === 'yaml' ? yaml : debouncedYaml;
+    const commentUrl = useMemo(() => schemaCommentUrl(editorYaml), [editorYaml]);
 
     const handleEditorDidMount = (editor, monaco) => {
         editorRef.current = editor;
@@ -131,7 +133,7 @@ const YamlEditor = forwardRef(({ schemaUrl }, ref) => {
             // Configure monaco-yaml with JSON Schema validation
             const monacoYaml = configureMonacoYaml(monaco, {
                 // The schema is passed in below. With requests on, a comment in the contract
-                // (# yaml-language-server: $schema=...) would make the browser call any address.
+                // (see schemaCommentUrl) would make the browser call any address.
                 enableSchemaRequest: false,
                 hover: true,
                 completion: true,
@@ -195,14 +197,16 @@ const YamlEditor = forwardRef(({ schemaUrl }, ref) => {
                             // validated against the ODCS schema.
                             fileMatch: ['datacontract.yaml'],
                             schema
-                        }
+                        },
+                        // A schema comment wins over fileMatch, so its address gets the same schema.
+                        ...(commentUrl && commentUrl !== schemaUrl ? [{ uri: commentUrl, fileMatch: [], schema }] : [])
                     ]
                 });
             } catch (error) {
                 console.warn('Failed to update schema:', error);
             }
         }
-    }, [fetchedSchema, schemaUrl, customizations]);
+    }, [fetchedSchema, schemaUrl, commentUrl, customizations]);
 
     // Trigger marker update when YAML changes (e.g., from form updates)
     useEffect(() => {
