@@ -130,7 +130,9 @@ const YamlEditor = forwardRef(({ schemaUrl }, ref) => {
         try {
             // Configure monaco-yaml with JSON Schema validation
             const monacoYaml = configureMonacoYaml(monaco, {
-                enableSchemaRequest: true,
+                // The schema is passed in below. With requests on, a comment in the contract
+                // (# yaml-language-server: $schema=...) would make the browser call any address.
+                enableSchemaRequest: false,
                 hover: true,
                 completion: true,
                 validate: true,
@@ -180,7 +182,7 @@ const YamlEditor = forwardRef(({ schemaUrl }, ref) => {
                 const schema = mergeSchema(fetchedSchema, customizations);
                 // Update monaco-yaml schemas
                 monacoYamlRef.current.update({
-                    enableSchemaRequest: true,
+                    enableSchemaRequest: false,
                     hover: true,
                     completion: true,
                     validate: true,

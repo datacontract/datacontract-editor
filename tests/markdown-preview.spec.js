@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { test, expect } from '@playwright/test';
 
 // A contract can come from someone else, e.g. through a share link (?data=...).
