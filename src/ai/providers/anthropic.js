@@ -5,7 +5,7 @@
  * using SSE streaming and native Anthropic tool format.
  */
 
-const DEFAULT_ANTHROPIC_MODEL = 'claude-sonnet-4-20250514';
+const DEFAULT_ANTHROPIC_MODEL = 'claude-sonnet-4-6';
 
 /**
  * Build HTTP headers for Anthropic API
