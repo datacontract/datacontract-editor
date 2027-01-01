@@ -76,8 +76,6 @@ jobs:
           api_location: "" # Api source code path - optional
           output_location: "dist" # Built app content directory - optional
           ###### End of Repository/Build Configurations ######
-        env: # Add environment variables here
-          VITE_AI_ENDPOINT: https://datacontract-editor-ai.cognitiveservices.azure.com/openai/v1/chat/completions
-          VITE_AI_MODEL: model-router
-          VITE_AI_AUTH_HEADER: api-key
-          VITE_AI_API_KEY: ${{ secrets.DATA_CONTRACT_AI_AZURE_API_KEY }}
+        # No VITE_AI_* variables here: Vite compiles them into the public JavaScript, so an API key
+        # would be readable by every visitor. Without them the AI assistant is off on
+        # editor.datacontract.com.

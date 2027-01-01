@@ -20,7 +20,10 @@ VITE_AI_MODEL=gpt-4o
 VITE_AI_AUTH_HEADER=bearer
 ```
 
-For Azure Static Web Apps, set these in Azure portal → Configuration → Application settings.
+Use `VITE_AI_API_KEY` for local development only. Vite compiles it into the JavaScript, so on a public
+site every visitor can read it. Without it, the AI assistant is disabled, as on
+[editor.datacontract.com](https://editor.datacontract.com). To offer AI on a public site, keep the key in a
+proxy, see [AI_PROXY.md](AI_PROXY.md).
 
 ### 2. Docker (Standalone)
 
