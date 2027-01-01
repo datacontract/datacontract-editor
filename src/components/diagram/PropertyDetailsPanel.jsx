@@ -205,7 +205,7 @@ const PropertyDetailsPanel = ({ property, propertyPath, onUpdate, onDelete, focu
 
   const relationshipTypeOptions = useMemo(() => {
     return getSchemaEnumValues(jsonSchema, 'relationships.type', 'property') ||
-           ['foreignKey', 'references', 'mapsTo'];
+           ['foreignKey'];
   }, [jsonSchema]);
 
   const updateField = useCallback((field, value) => {
