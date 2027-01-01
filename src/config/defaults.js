@@ -3,7 +3,8 @@
  *
  * Uses Vite build-time environment variables (VITE_*).
  * For local dev: create .env.local with your keys
- * For Azure Static Web Apps: set env vars in Azure portal
+ * For public deployments (editor.datacontract.com): never set VITE_AI_API_KEY. Its value ends up in
+ * the JavaScript every visitor downloads. Without it, the AI assistant is disabled.
  * For Docker: these are overridden by config.json at runtime
  */
 
