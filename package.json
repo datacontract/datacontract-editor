@@ -44,6 +44,7 @@
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "dagre": "^0.8.5",
+    "dompurify": "^3.5.2",
     "easymde": "^2.20.0",
     "i18next": "^26.3.1",
     "i18next-browser-languagedetector": "^8.2.1",

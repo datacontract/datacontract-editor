@@ -5,6 +5,7 @@ import 'easymde/dist/easymde.min.css';
 import Tooltip from './Tooltip.jsx';
 import QuestionMarkCircleIcon from './icons/QuestionMarkCircleIcon.jsx';
 import { asText } from '../../utils/lenientValues.js';
+import { sanitizeHtml } from '../../utils/sanitizeHtml.js';
 
 const MarkdownEditor = ({
   name,
@@ -56,6 +57,8 @@ const MarkdownEditor = ({
       spellChecker: false,
       status: false,
       autoDownloadFontAwesome: true,
+      // EasyMDE inserts the rendered Markdown as HTML and does not sanitize it itself.
+      renderingConfig: { sanitizerFunction: sanitizeHtml },
       toolbar: [
         'bold', 'italic', 'heading', '|',
         'quote', 'unordered-list', 'ordered-list', '|',
