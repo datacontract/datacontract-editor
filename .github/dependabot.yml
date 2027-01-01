@@ -7,8 +7,14 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Only propose versions that have been out for at least 3 days.
+    cooldown:
+      default-days: 3
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
+    # Only propose versions that have been out for at least 3 days.
+    cooldown:
+      default-days: 3
