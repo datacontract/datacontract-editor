@@ -25,7 +25,18 @@ jobs:
           node-version: '22'
           cache: 'npm'
       - run: npm ci
+      # No VITE_AI_* variables here: Vite compiles them into the public JavaScript, so an API key
+      # would be readable by every visitor. Without them the AI assistant is off on
+      # editor.datacontract.com.
       - run: npm run build
+      - name: Keep the site for the deployment
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
 
 
   test:
@@ -55,27 +66,45 @@ jobs:
   build_and_deploy_job:
     # Deploy only from main, and only after the end-to-end tests pass. Pull requests
     # are built and tested but never published to an Azure preview environment.
-    needs: test
+    #
+    # No credential is stored for this. The AZURE_* secrets are only IDs, kept out of the public code
+    # and logs. The job signs in to Azure through GitHub OIDC as the identity
+    # id-datacontract-editor-deploy, which only main of this repository can use. All it may do is read
+    # the deployment token of this one static web app. The job runs no code of the project or its
+    # dependencies, it only uploads what the build job made. Its actions are pinned for the same reason.
+    needs: [build, test]
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    name: Build and Deploy Job
+    name: Deploy
+    permissions:
+      id-token: write # sign in to Azure
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          submodules: true
-          lfs: false
-      - name: Build And Deploy
-        id: builddeploy
-        uses: Azure/static-web-apps-deploy@v1
+          name: site
+          path: dist
+      - name: Log in to Azure
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_ORANGE_DESERT_03E149203 }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          # the identity may not even read the subscription
+          allow-no-subscriptions: true
+      - name: Get the deployment token
+        id: token
+        env:
+          STATIC_WEB_APP: /subscriptions/${{ secrets.AZURE_SUBSCRIPTION_ID }}/resourceGroups/datacontract-editor/providers/Microsoft.Web/staticSites/datacontract-editor
+        run: |
+          token=$(az rest --method post --query properties.apiKey --output tsv \
+            --url "https://management.azure.com$STATIC_WEB_APP/listSecrets?api-version=2024-04-01")
+          [ -n "$token" ] || { echo "::error::Azure returned no deployment token"; exit 1; }
+          echo "::add-mask::$token"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+      - name: Deploy
+        uses: Azure/static-web-apps-deploy@4d27395796ac319302594769cfe812bd207490b1 # v1
+        with:
+          azure_static_web_apps_api_token: ${{ steps.token.outputs.token }}
           action: "upload"
-          ###### Repository/Build Configurations - These values can be configured to match your app requirements. ######
-          # For more information regarding Static Web App workflow configurations, please visit: https://aka.ms/swaworkflowconfig
-          app_location: "/" # App source code path
-          api_location: "" # Api source code path - optional
-          output_location: "dist" # Built app content directory - optional
-          ###### End of Repository/Build Configurations ######
-        # No VITE_AI_* variables here: Vite compiles them into the public JavaScript, so an API key
-        # would be readable by every visitor. Without them the AI assistant is off on
-        # editor.datacontract.com.
+          app_location: "dist"
+          output_location: ""
+          skip_app_build: true
