@@ -54,7 +54,7 @@
     "path-browserify": "^1.0.1",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
-    "react-i18next": "^17.0.8",
+    "react-i18next": "^18.0.5",
     "react-markdown": "^10.1.0",
     "react-router": "^8.3.0",
     "yaml": "^2.8.1",
